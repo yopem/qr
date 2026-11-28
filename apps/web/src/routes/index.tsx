@@ -79,7 +79,7 @@ export function QrStudio() {
         value={mode ?? "local"}
         onValueChange={(value) => {
           void navigate({
-            search: { mode: value === "dynamic" ? value : undefined },
+            search: { mode: value === "dynamic" ? "dynamic" : undefined },
           })
         }}
       >

@@ -13,6 +13,9 @@
     "lint:fix": "bun run --filter @qr/web routes:generate && bun lint --no-script --fix",
     "format:check": "turbo run format:check",
     "format:write": "turbo run format:write",
+    "openapi:export": "cargo run --locked --quiet -p qr-server --bin export-openapi",
+    "openapi:generate": "bun run --filter @qr/api generate",
+    "openapi:check": "bun run --filter @qr/api generate --check",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {

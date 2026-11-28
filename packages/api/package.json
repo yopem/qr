@@ -1,0 +1,24 @@
+{
+  "name": "@qr/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./client": "./src/client.ts"
+  },
+  "scripts": {
+    "generate": "bun scripts/generate.ts",
+    "lint": "bun lint --no-script --type-aware",
+    "lint:fix": "bun lint --no-script --fix --type-aware",
+    "format:check": "bun fmt --check",
+    "format:write": "bun fmt",
+    "typecheck": "bun check -p tsconfig.json && bun check -p tsconfig.tools.json"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

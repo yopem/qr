@@ -92,6 +92,19 @@ origin. Axum checks that the `Origin` header on protected writes matches
 `PUBLIC_ORIGIN`. Do not add a separate public API host or enable CORS for this
 setup. Unknown API paths stay with Axum and do not return frontend HTML.
 
+### API contract
+
+- `bun run openapi:export` prints the same Rust specification that Axum serves
+  at `/openapi.json`. It does not start Axum or connect to PostgreSQL.
+- `bun run openapi:generate` updates the tracked TypeScript declaration at
+  `packages/api/src/schema.gen.d.ts`. Run it after a Rust API contract change.
+- `bun run openapi:check` fails if the declaration differs from the Rust
+  contract without rewriting the declaration. Use this command as a CI step.
+
+The web workspace uses `@qr/api/client` for dynamic codes. The browser adds
+`Origin` on writes; the client does not set it. Web builds use the tracked
+declaration and do not need to run the generator.
+
 ## Web SSR and analytics
 
 For a standalone web build, set `PUBLIC_ORIGIN` to the HTTPS address of the
