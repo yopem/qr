@@ -15,14 +15,22 @@ const styles = stylex.create({
     flexDirection: "column",
     gap: `calc(${tokens["--spacing"]} * 4)`,
   },
+  compact: { gap: 8 },
+  relaxed: { gap: 24 },
+  centered: { alignItems: "center", textAlign: "center" },
 })
 
 type StackElementProps = ComponentPropsWithoutRef<"div"> &
   RefAttributes<HTMLDivElement>
 
-export type StackProps = StyleXComponentProps<StackElementProps>
+export type StackProps = StyleXComponentProps<
+  StackElementProps,
+  { spacing?: "compact" | "relaxed"; layout?: "centered" }
+>
 
 export function Stack({
+  spacing,
+  layout,
   xstyle: consumerXstyle,
   className,
   ref,
@@ -34,7 +42,16 @@ export function Stack({
   return (
     <div
       data-slot="stack"
-      {...mergeStylexProps(stylexProps(className, styles.root, xstyle), props)}
+      {...mergeStylexProps(
+        stylexProps(
+          className,
+          styles.root,
+          spacing && styles[spacing],
+          layout === "centered" && styles.centered,
+          xstyle,
+        ),
+        props,
+      )}
       ref={ref}
     />
   )

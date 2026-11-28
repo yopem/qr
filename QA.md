@@ -242,7 +242,7 @@ queries from the issuer, or cookie values. Run P0 cases first.
 - [ ] **QR-ROUTES-01 (P0): Same-origin route split.** Purpose: check the
       frontend and Axum boundary in dev and built SSR behind Caddy.
       Prerequisites: QR-DEPLOY-01 and QR-DEPLOY-02 setup; both routes present.
-      Inputs: `/login`, `/dashboard`, `/api/codes`, `/api/qa-missing`,
+      Inputs: `/auth/login`, `/dashboard`, `/api/codes`, `/api/qa-missing`,
       `/auth/authorize?return_to=%2Fdashboard`, `/health`. Steps: (1) From root,
       use `curl` without redirect following on each origin and path. (2) Follow
       the anonymous dashboard redirect in Playwriter and sign in with the test
@@ -258,7 +258,7 @@ queries from the issuer, or cookie values. Run P0 cases first.
       pending.
 - [ ] **QR-ROUTES-02 (P0): Private HTML stays out of caches.** Purpose: prevent
       offline disclosure of signed-in HTML. Prerequisites: QR-SHELL-02 setup and
-      an approved issuer test account. Inputs: `/login`, `/dashboard`,
+      an approved issuer test account. Inputs: `/auth/login`, `/dashboard`,
       `/api/codes`, and `/auth/`. Steps: (1) Load `/` online and wait for the
       worker to control the page. (2) In the QA profile, visit the login page
       while signed out, then sign in and reload the dashboard. Inspect response
@@ -272,7 +272,7 @@ queries from the issuer, or cookie values. Run P0 cases first.
 - [ ] **QR-ROUTES-03 (P0): Analytics stays on the studio.** Purpose: exclude
       login and dashboard paths, queries, and referrers from provider requests.
       Prerequisites: preview build with both isolated providers enabled and
-      QR-SHELL-04 consent setup. Inputs: `/login?qa=qa-login-marker`,
+      QR-SHELL-04 consent setup. Inputs: `/auth/login?qa=qa-login-marker`,
       `/dashboard?qa=qa-dashboard-marker`, and `/`. Steps: (1) Grant GA consent
       on `/`. (2) Direct-load login while signed out and dashboard while signed
       in; check the Network panel in Playwriter. (3) Use in-app links from the
@@ -286,12 +286,12 @@ queries from the issuer, or cookie values. Run P0 cases first.
 - [ ] **QR-ROUTES-04 (P1): Search discovery.** Purpose: keep sign-in and the
       dashboard out of search while retaining studio discovery. Prerequisites:
       local dev and isolated HTTPS preview with both routes. Inputs: `/`,
-      `/login`, `/dashboard`, `/robots.txt`, and `/sitemap.xml`. Steps: (1) From
-      root, use `curl` without redirect following on both origins and inspect
-      the login and dashboard responses. (2) As the preview test account,
-      inspect the dashboard title after hydration in Playwriter. (3) Read both
-      discovery files on each origin. Expected: login and dashboard emit
-      `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer`;
+      `/auth/login`, `/dashboard`, `/robots.txt`, and `/sitemap.xml`. Steps: (1)
+      From root, use `curl` without redirect following on both origins and
+      inspect the login and dashboard responses. (2) As the preview test
+      account, inspect the dashboard title after hydration in Playwriter. (3)
+      Read both discovery files on each origin. Expected: login and dashboard
+      emit `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer`;
       rendered pages have distinct titles and no canonical link to the studio.
       The HTTPS sitemap lists only `/`; HTTPS robots permits crawlers to read
       `noindex`. Dev robots disallows all, and the dev sitemap has no URLs.
@@ -305,10 +305,10 @@ queries from the issuer, or cookie values. Run P0 cases first.
       `%2Fdashboard%3Fx%3D1`, and duplicate `return_to=%2Fdashboard` keys.
       Steps: (1) From root, use `curl` on `/auth/authorize` with each input,
       without following redirects or storing cookies. (2) In Playwriter, use the
-      `/login` sign-in control and complete issuer sign-in. Expected: the exact
-      dashboard value returns 303 to the issuer; all other listed inputs return
-      400 with no redirect or auth cookie. The real callback returns to the
-      same-origin `/dashboard` after validation and sets a session cookie.
+      `/auth/login` sign-in control and complete issuer sign-in. Expected: the
+      exact dashboard value returns 303 to the issuer; all other listed inputs
+      return 400 with no redirect or auth cookie. The real callback returns to
+      the same-origin `/dashboard` after validation and sets a session cookie.
       Evidence: `callback.txt` with statuses, redirect paths, and cookie
       presence only. Cleanup: sign out. Status: pending.
 
@@ -645,6 +645,73 @@ Coverage: Website Input and local validation QR-LONG-01; Text and SMS
 Textarea, field length and QR capacity QR-LONG-02. Dynamic writes and QR image
 contents remain covered by QR-EDITOR-01/02/04.
 
+## Dedicated sign-in
+
+Use an isolated Chrome profile and the existing local frontend at
+`http://localhost:13002` with Axum on port 18002. For production routing, use an
+isolated Caddy preview at its configured HTTPS origin. Save sanitized artifacts
+in the ignored `docs/qa/login/` directory. Do not save cookies, OAuth state,
+authorization codes, or complete issuer redirect URLs.
+
+- [ ] **QR-LOGIN-01 (P1, pending): Standalone login and legacy redirect.**
+  - Purpose: Check the Pomodoro layout and canonical route on both proxies.
+  - Prerequisites: Shared sign-in setup; signed-out profile.
+  - Inputs: `/auth/login`, `/auth/login/`,
+    `/login?return_to=https%3A%2F%2Fexample.org`, and 1440 and 320 CSS px.
+  - Steps: 1. Open each URL directly on each origin. 2. At each width, use Tab
+    to reach **Log in with Yopem** without activating it.
+  - Expected: `/auth/login` serves HTML. Both the trailing-slash form and
+    the legacy route redirect to `/auth/login`. The legacy query is discarded. One centered card has a **Welcome**
+    heading, one focusable outline action, and no app shell, artwork, credential
+    fields, overflow, or `/api/codes` request. The canonical HTML has `no-store`
+    and `noindex`.
+  - Evidence: Save sanitized headers and desktop and phone captures in
+    `01-routing.txt`, `01-desktop.png`, and `01-phone.png`.
+  - Cleanup: Close the QA tab. No data to remove.
+
+- [ ] **QR-LOGIN-02 (P0, pending): Issuer handoff and dashboard return.**
+  - Purpose: Verify Axum starts OAuth and stores a session after the callback.
+  - Prerequisites: Shared sign-in setup, approved local callback and QA account.
+  - Inputs: `/auth/login?return_to=%2F%2Fexample.org`.
+  - Steps: 1. Open the input URL signed out and activate **Log in with
+    Yopem**. 2. Inspect the issuer origin and sanitized handoff. 3. Sign in on
+    the issuer. 4. Reload `/dashboard`. 5. Sign out.
+  - Expected: The first request is `GET /auth/authorize?return_to=%2Fdashboard`.
+    Axum returns 303 to `https://auth.yopem.com` with S256 PKCE. The issuer
+    returns to `/auth/callback`; Axum redirects to `/dashboard` and sets an
+    HTTP-only `qr_session`. Reload keeps dashboard access. Sign-out returns to
+    `/auth/login`. The input return target has no effect.
+  - Evidence: Save paths, statuses, and cookie names and attributes only in
+    `02-session.txt`.
+  - Cleanup: Sign out the QA account and close the QA tab.
+
+- [ ] **QR-LOGIN-03 (P0, pending): Auth requests stay on Axum.**
+  - Purpose: Check proxy boundaries and rejection of invalid auth requests.
+  - Prerequisites: Shared sign-in setup, curl, no session cookies.
+  - Inputs: `/auth/authorize?return_to=%2F%2Fexample.org`, `/auth/callback`, and
+    `/auth/missing`.
+  - Steps: 1. From the repository root, use `curl -i` without `-L` to GET each
+    input on each origin. 2. Check the statuses, content types, and headers.
+  - Expected: The first two requests return Axum JSON 400, without issuing a
+    session or redirect. Unknown auth paths return JSON 404, never login HTML.
+  - Evidence: Save sanitized statuses and header names in `03-boundary.txt`.
+  - Cleanup: None.
+
+- [ ] **QR-LOGIN-04 (P2, pending): Offline navigation.**
+  - Purpose: Check the existing service worker fallback on the canonical page.
+  - Prerequisites: Shared sign-in setup and active preview service worker.
+  - Inputs: `/auth/login` and `/auth/authorize` with browser network offline.
+  - Steps: 1. Enable offline mode. 2. Open each input as a document navigation.
+  - Expected: Login shows the offline fallback. The Axum path remains outside
+    the fallback and does not show cached sign-in content.
+  - Evidence: Save the offline views in `04-offline.txt`.
+  - Cleanup: Restore network access and close the QA tab.
+
+Coverage: layout, accessibility, alias, and proxy routing QR-LOGIN-01; issuer
+and session QR-LOGIN-02; error contracts QR-LOGIN-03; service worker
+QR-LOGIN-04; dashboard guard and sign-out QA-DASH-01/03. No database or API
+contract changes are in scope.
+
 ## Private QR dashboard
 
 Use the shared setup and isolated accounts A and B at `http://localhost:13002`.
@@ -656,11 +723,11 @@ and existing QR actions. No new API, schema, payment, migration, or PWA cache
 policy is in scope.
 
 - [ ] QA-DASH-01 P0 — Private route guard. Start signed out in A. (1) Open
-      `/dashboard` directly. (2) Reload and use Back/Forward. Expect `/login`
-      after `GET /api/codes` returns `401`. No list, totals, or edit controls
-      appear before the redirect or in the dashboard HTML. Save the sanitized
-      route and status sequence in `guard.txt`. No records to remove. Status:
-      pending.
+      `/dashboard` directly. (2) Reload and use Back/Forward. Expect
+      `/auth/login` after `GET /api/codes` returns `401`. No list, totals, or
+      edit controls appear before the redirect or in the dashboard HTML. Save
+      the sanitized route and status sequence in `guard.txt`. No records to
+      remove. Status: pending.
 - [ ] QA-DASH-02 P0 — Owner isolation. In A, create `QA dash private` for
       `https://example.com/private` at `/dashboard`. In B, open `/dashboard`
       after sign-in. Expect zero saved codes and scans, no A name or URL in the
@@ -669,11 +736,11 @@ policy is in scope.
       pending.
 - [ ] QA-DASH-03 P0 — Sign-out and expiry. In A, create `QA dash session` for
       `https://example.com/session`. Click **Sign out** on `/dashboard`. Expect
-      `POST /auth/logout` to return `204`, then `/login`. Use Back and open
+      `POST /auth/logout` to return `204`, then `/auth/login`. Use Back and open
       `/dashboard` again; expect no private data. Sign in, open two dashboard
       tabs, sign out in one, then choose **Refresh codes** in the other if it
       has not redirected on focus. Expect `401` to return the second tab to
-      `/login` without leaving QR data visible. Save the status and route
+      `/auth/login` without leaving QR data visible. Save the status and route
       sequence, with no cookie values, in `sign-out.txt`. Sign in to delete the
       record; sign out again. Status: pending.
 - [ ] QA-DASH-04 P1 — Manage codes and totals. In empty A, open `/dashboard`.
@@ -692,7 +759,7 @@ policy is in scope.
       no records. Use the browser network tools to delay `GET /api/codes` on
       direct dashboard entry. Expect “Checking your session…” while the request
       is pending, with no counts or management UI. Block the request and reload.
-      Expect a retry action, no zero totals, and no redirect to `/login`.
+      Expect a retry action, no zero totals, and no redirect to `/auth/login`.
       Unblock and select **Retry**. Expect the empty list and zero totals. Block
       `POST /auth/logout` and choose **Sign out**. Expect a visible error and a
       retryable action, not a success redirect. Save `recovery.txt` with the

@@ -35,7 +35,11 @@ export const Route = createFileRoute("/dashboard/")({
       })
     } catch (error) {
       if (error instanceof CodesRequestError && error.status === 401)
-        return redirect({ to: "/login", replace: true, reloadDocument: true })
+        return redirect({
+          to: "/auth/login",
+          replace: true,
+          reloadDocument: true,
+        })
       throw error
     }
   },
@@ -62,7 +66,7 @@ export function Dashboard() {
     networkMode: "always",
     onSuccess: () => {
       // Load a new document to discard the private query cache.
-      window.location.replace("/login")
+      window.location.replace("/auth/login")
     },
   })
 

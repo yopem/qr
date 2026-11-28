@@ -2,7 +2,7 @@ import { publicConfig } from "@qr/env/client"
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry"
 import { nanoid } from "nanoid"
 
-import { isBackendPath } from "@/lib/backend-path"
+import { isBackendPath, isLoginPath } from "@/lib/backend-path"
 import { canonicalHome } from "@/lib/metadata"
 
 function searchDiscovery(request: Request, path: string) {
@@ -12,7 +12,7 @@ function searchDiscovery(request: Request, path: string) {
 
   if (path === "/robots.txt") {
     const robots = canonicalHome
-      ? `User-agent: *\nAllow: /\nDisallow: /api\nDisallow: /auth\nDisallow: /r/\nSitemap: ${new URL("/sitemap.xml", canonicalHome).href}\n`
+      ? `User-agent: *\nAllow: /\nDisallow: /api\nDisallow: /auth\nAllow: /auth/login\nDisallow: /r/\nSitemap: ${new URL("/sitemap.xml", canonicalHome).href}\n`
       : "User-agent: *\nDisallow: /\n"
 
     return new Response(request.method === "HEAD" ? null : robots, {
@@ -91,7 +91,7 @@ export default createServerEntry({
     headers.set("X-Content-Type-Options", "nosniff")
     headers.set(
       "Referrer-Policy",
-      /^\/(login|dashboard)(\/|$)/i.test(path)
+      isLoginPath(path) || /^\/(login|dashboard)(\/|$)/i.test(path)
         ? "no-referrer"
         : "strict-origin-when-cross-origin",
     )

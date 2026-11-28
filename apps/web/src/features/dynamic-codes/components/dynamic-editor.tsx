@@ -141,7 +141,7 @@ export function DynamicEditor({ dashboard = false }: { dashboard?: boolean }) {
   }
 
   if (dashboard && needsSignIn)
-    return <Navigate to="/login" replace reloadDocument />
+    return <Navigate to="/auth/login" replace reloadDocument />
 
   const showPreview = !dashboard || preview.selected !== null
 

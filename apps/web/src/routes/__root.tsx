@@ -15,6 +15,7 @@ import {
   Outlet,
   Scripts,
   useRouter,
+  useRouterState,
 } from "@tanstack/react-router"
 import { QrCodeIcon } from "lucide-react"
 
@@ -81,6 +82,10 @@ export function RootContent() {
 export function RootDocument({ children }: { children: ReactNode }) {
   const nonce = useRouter().options.ssr?.nonce
 
+  const isLogin = useRouterState({
+    select: (state) => state.matches.at(-1)?.routeId === "/auth/login/",
+  })
+
   return (
     <html lang="en" data-type="software" {...stylex.props(rootStyles.html)}>
       <head>
@@ -88,21 +93,25 @@ export function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body {...stylex.props(rootStyles.body)}>
         <CSPProvider nonce={nonce}>
-          <a href="#page-content" {...stylex.props(styles.skipLink)}>
-            Skip to content
-          </a>
-          <header className="qr-shell-header">
-            <Container xstyle={editorStyles.shell} className="wrap">
-              <HStack className="qr-wordmark">
-                <QrCodeIcon aria-hidden="true" size={20} />
-                Yopem QR
-              </HStack>
-            </Container>
-          </header>
+          {!isLogin && (
+            <>
+              <a href="#page-content" {...stylex.props(styles.skipLink)}>
+                Skip to content
+              </a>
+              <header className="qr-shell-header">
+                <Container xstyle={editorStyles.shell} className="wrap">
+                  <HStack className="qr-wordmark">
+                    <QrCodeIcon aria-hidden="true" size={20} />
+                    Yopem QR
+                  </HStack>
+                </Container>
+              </header>
+            </>
+          )}
           <main id="page-content" tabIndex={-1}>
             {children}
           </main>
-          <footer className="qr-shell-footer">
+          <footer className="qr-shell-footer" hidden={isLogin}>
             <Container xstyle={editorStyles.shell} className="wrap">
               <AnalyticsPreference />
               <div id="pwa-update" hidden>

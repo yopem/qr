@@ -8,7 +8,10 @@
 		?Content-Security-Policy "base-uri 'none'; frame-ancestors 'none'; object-src 'none'; worker-src 'self'"
 	}
 
-	@api path /api /api/* /auth /auth/* /r /r/* /openapi.json /health /ready
+	@api {
+		path /api /api/* /auth /auth/* /r /r/* /openapi.json /health /ready
+		not path /auth/login /auth/login/
+	}
 	handle @api {
 		reverse_proxy api:18002 {
 			header_up X-Real-IP {http.request.remote.host}

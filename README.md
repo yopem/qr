@@ -88,7 +88,8 @@ The development web proxy and production Caddy use the same public paths:
 | Requests                             | Service                       |
 | ------------------------------------ | ----------------------------- |
 | `/api`, `/api/*`                     | Axum JSON API                 |
-| `/auth`, `/auth/*`                   | Axum OpenAuth flow            |
+| `/auth/login`, `/auth/login/`        | Bun SSR sign-in page          |
+| Other `/auth` paths                  | Axum OpenAuth flow            |
 | `/r`, `/r/*`                         | Axum dynamic-code redirects   |
 | `/openapi.json`, `/health`, `/ready` | Axum specification and probes |
 | `/`, `/login`, `/dashboard`          | Bun SSR                       |
@@ -102,8 +103,9 @@ setup. Unknown API paths stay with Axum and do not return frontend HTML.
 ### Web pages
 
 - [`/`](http://localhost:13002/): QR studio for local generation and export.
-- [`/login`](http://localhost:13002/login): sign in with OpenAuth. The web page
-  is separate from Axum's `/auth/*` endpoints. Sign-in returns to `/dashboard`.
+- [`/auth/login`](http://localhost:13002/auth/login): log in with Yopem. The
+  page sends users to Axum's `/auth/authorize` endpoint. The callback returns
+  users to `/dashboard`. Old `/login` links redirect to `/auth/login`.
 - [`/dashboard`](http://localhost:13002/dashboard): saved dynamic codes and scan
   counts. Sign-in is required.
 

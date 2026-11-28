@@ -16,11 +16,16 @@ const styles = stylex.create({
     lineHeight: 1.5,
     margin: 0,
   },
+  muted: { color: tokens["--muted-foreground"] },
 })
 
-export type TextProps = StyleXComponentProps<ComponentProps<"p">>
+export type TextProps = StyleXComponentProps<
+  ComponentProps<"p">,
+  { tone?: "muted" }
+>
 
 export function Text({
+  tone,
   xstyle: consumerXstyle,
   className,
   ...restProps
@@ -29,7 +34,12 @@ export function Text({
     <p
       data-slot="text"
       {...mergeStylexProps(
-        stylexProps(className, styles.root, consumerXstyle),
+        stylexProps(
+          className,
+          styles.root,
+          tone === "muted" && styles.muted,
+          consumerXstyle,
+        ),
         restProps,
       )}
     />
