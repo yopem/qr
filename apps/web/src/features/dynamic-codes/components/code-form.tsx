@@ -8,10 +8,10 @@ import { useId, useRef } from "react"
 import type { CodeDetails, DynamicCode } from "@/features/dynamic-codes/schema"
 
 import { Button } from "@/components/ui/button"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Heading } from "@/components/ui/heading"
 import { HStack } from "@/components/ui/hstack"
 import { Input } from "@/components/ui/input"
-import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
 import { codeDestination, codeName } from "@/features/dynamic-codes/schema"
 import { editorStyles } from "@/features/qr/components/editor-layout"
@@ -99,8 +99,8 @@ export function CodeForm({
             const issue = field.state.meta.errors[0]?.message
 
             return (
-              <Stack>
-                <label htmlFor={inputId}>{label}</label>
+              <Field invalid={Boolean(issue)}>
+                <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
                 <Input
                   id={inputId}
                   type={type}
@@ -108,30 +108,24 @@ export function CodeForm({
                   maxLength={type === "url" ? 2048 : 240}
                   required
                   readOnly={pending}
-                  aria-invalid={issue ? true : undefined}
-                  aria-describedby={issue ? `${inputId}-issue` : undefined}
                   onBlur={field.handleBlur}
                   onChange={(event) =>
                     field.handleChange(event.currentTarget.value)
                   }
                 />
                 {issue && (
-                  <Text
-                    id={`${inputId}-issue`}
-
-                    role="alert"
-                  >
+                  <FieldError match role="alert">
                     {issue}
-                  </Text>
+                  </FieldError>
                 )}
-              </Stack>
+              </Field>
             )
           }}
         </form.Field>
       ))}
       {error && <Text role="alert">{error}</Text>}
       <HStack>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending}>
           {pending ? "Saving…" : code ? "Save changes" : "Create code"}
         </Button>
         <Button

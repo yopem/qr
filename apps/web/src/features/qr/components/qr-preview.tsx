@@ -3,6 +3,7 @@ import { useId, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Heading } from "@/components/ui/heading"
 import { HStack } from "@/components/ui/hstack"
 import { Input } from "@/components/ui/input"
@@ -111,30 +112,29 @@ export function QrPreview({
             </CardPanel>
           </Card>
           <HStack>
-            <label htmlFor={`${id}-dark`} {...stylex.props(editorStyles.field)}>
-              Dark color
+            <Field xstyle={editorStyles.field}>
+              <FieldLabel htmlFor={`${id}-dark`}>Dark color</FieldLabel>
               <Input
                 id={`${id}-dark`}
                 type="color"
                 value={dark}
                 onChange={(event) => setDark(event.currentTarget.value)}
               />
-            </label>
-            <label
-              htmlFor={`${id}-light`}
-              {...stylex.props(editorStyles.field)}
-            >
-              Light color
+            </Field>
+            <Field xstyle={editorStyles.field}>
+              <FieldLabel htmlFor={`${id}-light`}>Light color</FieldLabel>
               <Input
                 id={`${id}-light`}
                 type="color"
                 value={light}
                 onChange={(event) => setLight(event.currentTarget.value)}
               />
-            </label>
+            </Field>
           </HStack>
-          <label htmlFor={`${id}-label`} {...stylex.props(editorStyles.field)}>
-            Brand label (optional)
+          <Field xstyle={editorStyles.field}>
+            <FieldLabel htmlFor={`${id}-label`}>
+              Brand label (optional)
+            </FieldLabel>
             <Input
               id={`${id}-label`}
               autoComplete="off"
@@ -142,7 +142,7 @@ export function QrPreview({
               value={label}
               onChange={(event) => setLabel(event.currentTarget.value)}
             />
-          </label>
+          </Field>
           {!scanContrast && (
             <Text role="alert">
               Choose a darker code and a lighter background for reliable scans.

@@ -1,6 +1,5 @@
 import type { FocusEvent } from "react"
 
-import * as stylex from "@stylexjs/stylex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useId, useRef, useState } from "react"
 
@@ -8,6 +7,7 @@ import type { CodeDetails, DynamicCode } from "@/features/dynamic-codes/schema"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Heading } from "@/components/ui/heading"
 import { HStack } from "@/components/ui/hstack"
 import { Input } from "@/components/ui/input"
@@ -218,18 +218,15 @@ export function DynamicEditor() {
                 >
                   {preview.selected.name}
                 </Heading>
-                <label
-                  htmlFor={`${id}-scan-url`}
-                  {...stylex.props(editorStyles.field)}
-                >
-                  Scan URL
+                <Field xstyle={editorStyles.field}>
+                  <FieldLabel htmlFor={`${id}-scan-url`}>Scan URL</FieldLabel>
                   <Input
                     id={`${id}-scan-url`}
                     value={preview.selected.url}
                     readOnly
                     onFocus={selectScanUrl}
                   />
-                </label>
+                </Field>
                 <HStack>
                   <Button
                     variant="outline"

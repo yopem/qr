@@ -364,10 +364,54 @@ browser/HTTP work require QA approval.
       and sanitized screenshots. Restore network, zoom and viewport; delete QA
       data if a write reached Axum.
 
+- [x] QR-EDITOR-06 (P1), keyboard content selection. Passed on 2026-11-28 with
+      the form control changes in this revision and Chrome on local Vite
+      (`http://localhost:3030`). Enter, arrow keys, Space, Escape, and Tab
+      worked. The draft stayed intact, and changing type cleared the preview.
+  - **Purpose:** Confirm the Yopem UI Select changes content type only on
+    selection. Confirm keyboard focus and local drafts survive these changes.
+  - **Prerequisites:** Run the current web source in an isolated local browser
+    tab. From `apps/web`, run `bun run dev --port 3030 --strictPort` when no
+    development server is running. Open `/`. No account or stored data is
+    needed.
+  - **Inputs:** `https://example.org/qr`, `QR keyboard draft`.
+  - **Steps:** 1. Tab to Content type. Press Enter, ArrowDown, and Enter to
+    choose Text. 2. Tab to the text field and enter the draft. 3. Return to
+    Content type. Open it with Space, highlight another choice, then press
+    Escape. 4. Use the keyboard to choose URL. Enter the URL and activate
+    Generate QR. 5. Choose Text again with the keyboard.
+  - **Expected:** The trigger has the name Content type. It opens a list of
+    seven options, returns focus on close, and keeps Text on Escape. The QR
+    preview appears for the URL, then clears when the type changes. The text
+    area still has the draft.
+  - **Evidence:** Save observed values, focus, and preview states in
+    `docs/qa/qr-editor/06-keyboard-select.txt`.
+  - **Cleanup:** Close the isolated tab. Stop only the server for this case.
+    There are no downloads or records to delete.
+- [ ] QR-EDITOR-07 (P1), form field validation. Pending.
+  - **Purpose:** Confirm Yopem UI fields keep TanStack validation, accessible
+    error text, and first-invalid focus in both editors.
+  - **Prerequisites:** Use the setup above. Use account A only for the dynamic
+    editor. Start with a fresh local editor and a new dynamic code form.
+  - **Inputs:** Empty text, empty code name, `not-a-url`, `Field QA`.
+  - **Steps:** 1. Choose Text and activate Generate QR with the field empty. 2.
+    Enter `Field QA` and generate again. 3. In Dynamic codes, open New code,
+    leave Code name empty, enter `not-a-url` in Destination URL, and activate
+    Create code. 4. Fill Code name and activate Create code again. Cancel
+    without saving.
+  - **Expected:** Empty text focuses the textarea and links its visible error.
+    Valid text clears its error and generates a QR. Invalid dynamic values show
+    linked errors and focus Code name first, then Destination URL. The failed
+    submissions do not create a code.
+  - **Evidence:** Save accessible names, focus, linked error messages, and
+    editor outcomes in `docs/qa/qr-editor/07-fields.txt`.
+  - **Cleanup:** Cancel the form and close the isolated tab. No records should
+    have been created.
+
 Coverage: payloads/privacy 01; branding/export/validation 02; auth/isolation 03;
 CRUD, redirect identity, scan counts, delete confirmation 04; recovery and
-accessible layout 05. PWA, deployment and payment behavior are outside the
-editor change.
+accessible layout 05; keyboard selection 06; field validation 07. PWA,
+deployment and payment behavior are outside the editor change.
 
 ### Generated QR contract
 

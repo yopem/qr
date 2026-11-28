@@ -8,9 +8,16 @@ import type { PayloadKind } from "@/features/qr/payloads"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Heading } from "@/components/ui/heading"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
 import { Textarea } from "@/components/ui/textarea"
@@ -59,12 +66,11 @@ export function LocalEditor() {
     onSubmit: ({ value }) => setPayload(localPayload(kind, value)),
   })
 
-  function changeKind(value: string) {
-    const newKind = payloadKinds.find((option) => option.value === value)
+  function changeKind(value: PayloadKind | null) {
+    if (!value || value === kind) return
 
-    if (!newKind) return
     form.reset(form.state.values, { keepDefaultValues: true })
-    setKind(newKind.value)
+    setKind(value)
     setPayload(null)
   }
 
@@ -78,20 +84,25 @@ export function LocalEditor() {
               Generate a QR code on this device without saving or sending its
               contents.
             </Text>
-            <label htmlFor={`${id}-kind`} {...stylex.props(editorStyles.field)}>
-              Content type
-              <NativeSelect
-                id={`${id}-kind`}
+            <Field>
+              <FieldLabel htmlFor={`${id}-kind`}>Content type</FieldLabel>
+              <Select
+                items={payloadKinds}
                 value={kind}
-                onChange={(event) => changeKind(event.currentTarget.value)}
+                onValueChange={changeKind}
               >
-                {payloadKinds.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </NativeSelect>
-            </label>
+                <SelectTrigger id={`${id}-kind`}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectPopup alignItemWithTrigger={false}>
+                  {payloadKinds.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            </Field>
             <form
               ref={formRef}
               noValidate
@@ -126,30 +137,22 @@ export function LocalEditor() {
                           field.handleChange(event.currentTarget.value)
                           setPayload(null)
                         },
-                        "aria-invalid": error ? true : undefined,
-                        "aria-describedby": error
-                          ? `${inputId}-error`
-                          : undefined,
                       }
 
                       return (
-                        <Stack>
-                          <label htmlFor={inputId}>{label}</label>
+                        <Field invalid={Boolean(error)}>
+                          <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
                           {control === "textarea" ? (
                             <Textarea {...props} rows={4} />
                           ) : (
                             <Input {...props} type={control} />
                           )}
                           {error && (
-                            <Text
-                              id={`${inputId}-error`}
-
-                              role="alert"
-                            >
+                            <FieldError match role="alert">
                               {error}
-                            </Text>
+                            </FieldError>
                           )}
-                        </Stack>
+                        </Field>
                       )
                     }}
                   </form.Field>
