@@ -1,26 +1,141 @@
 # qr QA plan
 
-Status: pending. No runtime checks have run. Run P0 before P1 and P2. Use the repository root and an isolated instance of `qr`. Record the tested revision, date, tool versions and origin in `docs/qa/run.txt`. Follow the setup instructions in README.md once available. Stop only services started for this run. Use two separate browser profiles with different issuer accounts, A and B. Never save credentials, session cookies, tokens or Wi-Fi passwords as evidence. For each case save the specified artifact under `docs/qa/<case ID>/`.
+Status: pending. No runtime checks have run. Run P0 before P1 and P2. Use the
+repository root and an isolated instance of `qr`. Record the tested revision,
+date, tool versions and origin in `docs/qa/run.txt`. Follow the setup
+instructions in README.md once available. Stop only services started for this
+run. Use two separate browser profiles with different issuer accounts, A and B.
+Never save credentials, session cookies, tokens or Wi-Fi passwords as evidence.
+For each case save the specified artifact under `docs/qa/<case ID>/`.
 
 ## Accounts and dynamic codes
 
-- [ ] QA-001 P0 — Sign-in. With account A signed out, (1) visit `/auth/authorize`, (2) sign in at `auth.yopem.com`, (3) return to `qr` and reload. Expect a session for A and no tokens in the return URL, page or browser storage. Save a redacted redirect sequence. Sign out. Status: pending.
-- [ ] QA-002 P0 — Callback integrity. Without starting sign-in, (1) open `/auth/callback?code=invalid&state=invalid`, (2) open `/api/codes`. Expect rejection and no authenticated session. Save status codes. No records to remove. Status: pending.
-- [ ] QA-003 P0 — Ownership. As A create `QA owner` for `https://example.com/a`. (1) List codes as B, (2) try to edit and delete A's ID as B, (3) visit the public link. Expect no listing for B, rejected writes, and original destination unchanged. Save sanitized responses. Remove A's code as A. Status: pending.
-- [ ] QA-004 P0 — Cross-site mutation. With A signed in, (1) submit a create request from an unrelated origin for `QA forged` and `https://example.com/b`, (2) inspect A's list. Expect no saved code. Save the rejected request status without headers containing secrets. Remove any unexpected record. Status: pending.
-- [ ] QA-005 P0 — Unsafe destinations. As A, (1) try to create `QA unsafe` for `javascript:alert(1)` through the API, (2) list codes. Expect rejection and no stored destination. Save sanitized response. No cleanup expected. Status: pending.
-- [ ] QA-006 P1 — Stable link and count. As A, (1) create `QA redirect` for `https://example.com/first`, (2) visit its public link, (3) change target to `https://example.com/second`, (4) visit the same link, (5) reload analytics. Expect redirects to the respective URLs, two new scans and no visitor identifiers in the report. Save redacted redirect headers and count. Delete the code. Status: pending.
-- [ ] QA-007 P1 — Deletion. As A create `QA delete` for `https://example.com/delete`; (1) delete it, (2) visit its former public link. Expect no redirect and no list entry after reload. Save response status. No further cleanup. Status: pending.
+- [ ] QA-001 P0 — Sign-in. With account A signed out, (1) visit
+      `/auth/authorize`, (2) sign in at `auth.yopem.com`, (3) return to `qr` and
+      reload. Expect a session for A and no tokens in the return URL, page or
+      browser storage. Save a redacted redirect sequence. Sign out. Status:
+      pending.
+- [ ] QA-002 P0 — Callback integrity. Without starting sign-in, (1) open
+      `/auth/callback?code=invalid&state=invalid`, (2) open `/api/codes`. Expect
+      rejection and no authenticated session. Save status codes. No records to
+      remove. Status: pending.
+- [ ] QA-003 P0 — Ownership. As A create `QA owner` for `https://example.com/a`.
+      (1) List codes as B, (2) try to edit and delete A's ID as B, (3) visit the
+      public link. Expect no listing for B, rejected writes, and original
+      destination unchanged. Save sanitized responses. Remove A's code as A.
+      Status: pending.
+- [ ] QA-004 P0 — Cross-site mutation. With A signed in, (1) submit a create
+      request from an unrelated origin for `QA forged` and
+      `https://example.com/b`, (2) inspect A's list. Expect no saved code. Save
+      the rejected request status without headers containing secrets. Remove any
+      unexpected record. Status: pending.
+- [ ] QA-005 P0 — Unsafe destinations. As A, (1) try to create `QA unsafe` for
+      `javascript:alert(1)` through the API, (2) list codes. Expect rejection
+      and no stored destination. Save sanitized response. No cleanup expected.
+      Status: pending.
+- [ ] QA-006 P1 — Stable link and count. As A, (1) create `QA redirect` for
+      `https://example.com/first`, (2) visit its public link, (3) change target
+      to `https://example.com/second`, (4) visit the same link, (5) reload
+      analytics. Expect redirects to the respective URLs, two new scans and no
+      visitor identifiers in the report. Save redacted redirect headers and
+      count. Delete the code. Status: pending.
+- [ ] QA-007 P1 — Deletion. As A create `QA delete` for
+      `https://example.com/delete`; (1) delete it, (2) visit its former public
+      link. Expect no redirect and no list entry after reload. Save response
+      status. No further cleanup. Status: pending.
 
 ## Static editor and exports
 
-- [ ] QA-008 P1 — URL formats. Without signing in, (1) enter `https://example.com/a?x=1&y=2`, (2) export an image, (3) decode with an independent reader. Expect the exact URL, including both query fields. Repeat for each offered URL format using non-personal example values. Save decoded sample values. Delete exports. Status: pending.
-- [ ] QA-009 P0 — Private Wi-Fi payload. Use a disposable WPA network named `QR;guest` and a synthetic password. (1) Open the network panel, (2) create and export its Wi-Fi QR, (3) decode locally. Expect original SSID and password, correct escaping, and no transmission or server persistence of either field. Record only network request paths and pass/fail. Delete exports and close the tab. Status: pending.
-- [ ] QA-010 P1 — Contact. (1) Enter `Ada Example`, `ada@example.com` and `+12025550123` in the contact form, (2) export and scan. Expect one importable contact with the original fields. Save sanitized reader output. Discard the contact and delete the export. Status: pending.
-- [ ] QA-011 P1 — Branding and file formats. (1) Generate `https://example.com/brand`, (2) set foreground to `#112233` and background to `#ffffff`, (3) apply supported branding, (4) download PNG and SVG. Expect distinct valid file formats, chosen appearance and identical decoded URL. Save sample files and decoded values. Reset editor settings. Status: pending.
-- [ ] QA-012 P2 — Offline fallback. In a clean profile (1) load the studio online, (2) wait for the service worker, (3) disconnect and navigate. Expect the documented offline page and no cached private API or account data. Save a sanitized cache inventory. Clear site data and reconnect. Status: pending.
+- [ ] QA-008 P1 — URL formats. Without signing in, (1) enter
+      `https://example.com/a?x=1&y=2`, (2) export an image, (3) decode with an
+      independent reader. Expect the exact URL, including both query fields.
+      Repeat for each offered URL format using non-personal example values. Save
+      decoded sample values. Delete exports. Status: pending.
+- [ ] QA-009 P0 — Private Wi-Fi payload. Use a disposable WPA network named
+      `QR;guest` and a synthetic password. (1) Open the network panel, (2)
+      create and export its Wi-Fi QR, (3) decode locally. Expect original SSID
+      and password, correct escaping, and no transmission or server persistence
+      of either field. Record only network request paths and pass/fail. Delete
+      exports and close the tab. Status: pending.
+- [ ] QA-010 P1 — Contact. (1) Enter `Ada Example`, `ada@example.com` and
+      `+12025550123` in the contact form, (2) export and scan. Expect one
+      importable contact with the original fields. Save sanitized reader output.
+      Discard the contact and delete the export. Status: pending.
+- [ ] QA-011 P1 — Branding and file formats. (1) Generate
+      `https://example.com/brand`, (2) set foreground to `#112233` and
+      background to `#ffffff`, (3) apply supported branding, (4) download PNG
+      and SVG. Expect distinct valid file formats, chosen appearance and
+      identical decoded URL. Save sample files and decoded values. Reset editor
+      settings. Status: pending.
+- [ ] QA-012 P2 — Offline fallback. In a clean profile (1) load the studio
+      online, (2) wait for the service worker, (3) disconnect and navigate.
+      Expect the documented offline page and no cached private API or account
+      data. Save a sanitized cache inventory. Clear site data and reconnect.
+      Status: pending.
 
-Coverage: authentication QA-001–002; ownership and CSRF QA-003–004; URL safety QA-005; dynamic codes and analytics QA-006–007; URL formats QA-008; Wi-Fi QA-009; vCard QA-010; colors, branding and exports QA-011; PWA QA-012. Reconcile exact controls, public formats, HTTP statuses, prerequisites and deployment checks with the finished implementation before QA execution.
+## Deployment and same-origin routing
+
+Use the commands in `README.md` from the repository root. Use a local test
+installation and a separate HTTPS preview with DNS, free ports 80/443, an
+approved callback, and isolated PostgreSQL. Use only preview credentials and
+store sanitized evidence in `docs/qa/<case ID>/`. Do not run builds, migrations,
+or deployment until the target and QA scope have approval.
+
+- [ ] **QR-DEPLOY-01 (P0): Production routing and isolation.** Purpose: keep
+      Axum and SSR private and preserve the HTTPS public origin. Prerequisites:
+      preview stack with migrations applied. Inputs: `/`, `/health`, `/ready`,
+      `/openapi.json`, `/api/codes`, `/api/missing`, `/auth/authorize`, and
+      `/r/missing`. Steps: (1) Request `/` over HTTP and HTTPS with `curl -i`.
+      (2) Request the other paths anonymously over HTTPS without following
+      redirects. Repeat authorization with `curl -i -H 'X-Real-IP: invalid'`.
+      (3) Run
+      `docker compose --env-file .env.production -f compose.production.yaml ps`.
+      Expected: HTTP redirects to HTTPS; `/` returns SSR HTML; health and
+      readiness return 200; OpenAPI returns JSON; code list returns 401; missing
+      API and redirect paths return 404, not SSR HTML. Authorization redirects
+      to the issuer with the HTTPS preview `/auth/callback` even with the
+      supplied header; only Caddy publishes ports. Evidence: `routing.txt` with
+      statuses, content types, sanitized redirect scheme/host/path and published
+      ports. Cleanup: stop only the preview stack; preserve its volumes until
+      the operator confirms removal. Status: pending.
+- [ ] **QR-DEPLOY-02 (P1): Local browser origin.** Purpose: verify the
+      Vite/Nitro dev proxy reaches the API without CORS or client access to the
+      API port. Prerequisites: local setup from README, migrated isolated
+      database, and issuer callback approval for localhost. Inputs: `/health`,
+      `/api/codes`, account A, `Proxy QA`, and `https://example.org/proxy`.
+      Steps: (1) Request `/health` and `/api/codes` at `http://localhost:3000`
+      while signed out. (2) Sign in from the studio and create the named dynamic
+      code. (3) Open its `/r/` link without following the redirect. Expected:
+      health 200 and anonymous list 401; sign-in returns to localhost:3000;
+      create succeeds with a same-origin request; link returns a 307 to the
+      input URL. No browser API requests use port 4000. Evidence:
+      `dev-proxy.txt` with sanitized statuses, request origins and redirect
+      destination. Cleanup: delete the code and stop only processes started for
+      this case. Status: pending.
+
+- [ ] **QR-DEPLOY-03 (P1): Build and serve the browser assets.** Purpose: verify
+      the pinned Bun build, Nitro output, static files and worker headers.
+      Prerequisites: approved preview build and the README's clean Linux amd64
+      context. Inputs: preview `/`, `/sw.js`, and one JavaScript asset URL from
+      the HTML. Steps: (1) Build both images with the README command. (2) Start
+      the migrated preview stack. (3) Request the three URLs with `curl -i`.
+      Expected: both builds succeed; HTML and JavaScript return 200 with the
+      correct content types; `/sw.js` returns JavaScript,
+      `Cache-Control: no-cache`, and `Service-Worker-Allowed: /`. Evidence:
+      `build-and-assets.txt` with successful build steps, statuses and headers.
+      Cleanup: same as QR-DEPLOY-01. Status: pending.
+
+Deployment coverage: production HTTPS, path routing and service exposure
+(QR-DEPLOY-01); development path routing, cookies and write Origin
+(QR-DEPLOY-02); image compatibility, SSR, and static assets (QR-DEPLOY-03).
+QA-001–007 cover application behavior; QA-012 covers offline behavior. No live
+release or rollback is part of this preview plan.
+
+Coverage: authentication QA-001–002; ownership and CSRF QA-003–004; URL safety
+QA-005; dynamic codes and analytics QA-006–007; URL formats QA-008; Wi-Fi
+QA-009; vCard QA-010; colors, branding and exports QA-011; PWA QA-012. Reconcile
+exact controls, public formats, HTTP statuses, prerequisites and deployment
+checks with the finished implementation before QA execution.
 
 ## Web workspace and document shell
 
@@ -31,142 +146,209 @@ certificate for production checks. Use `bun install --frozen-lockfile`. Save
 sanitized evidence in ignored `docs/qa/web/`. Stop only processes started for
 this pass. Clear storage and unregister the worker on the QA origin after use.
 
-- [ ] **QR-WEB-01 (P1): Build and document.** Purpose: verify Bun SSR, CSS
-  extraction, and accessible shell. Prerequisites: shared setup and editor
-  route. Inputs: `/` and `/missing-qa-page`. Steps: (1) Run `bun run build`
-  and `bun run --filter @qr/web start` from root; set `PUBLIC_ORIGIN` to the QA
-  HTTPS origin before building. (2) Open both paths in Playwriter; inspect
-  console and HTML response. (3) On `/`, use Tab, then Enter on the skip link.
-  Expected: SSR sends page content, styles apply during hydration, missing
-  route shows a 404 and a home link, and skip link moves focus to main.
-  Evidence: `01-shell.txt` and `01-focus.png`. Cleanup: shared. Status: pending.
-- [ ] **QR-WEB-02 (P1): Install, offline, and update.** Purpose: verify PWA
-  manifest, navigation fallback, and user-controlled updates. Prerequisites:
-  01 and an empty QA browser profile. Inputs: `/`, `/manifest.webmanifest`,
-  `/sw.js`. Steps: (1) Open `/` online; inspect the manifest, install status,
-  and worker response headers. (2) After the worker controls the tab, go
-  offline and reload. (3) Go online, build a second revision with a changed
-  public asset, restart SSR, then reload and accept the update prompt.
-  Expected: 192/512 and maskable icons load; worker has `no-cache` and root
-  scope; offline page loads; update waits for consent and removes old caches.
-  Evidence: `02-pwa.txt` and `02-offline.png`. Cleanup: shared. Status: pending.
-- [ ] **QR-WEB-03 (P0): Backend routing and cache exclusion.** Purpose: keep
-  API and protected responses out of frontend and precache. Prerequisites:
-  isolated Axum from QR-API-01, dev origin, then 01 with same-origin proxy.
-  Inputs: `/health`, `/api/unknown`, `/auth/unknown`, `/r/qa-missing`,
-  `/openapi.json`. Steps: (1) Request each path through the web origin with
-  `curl -i`. (2) Inspect production Cache Storage after the requests. (3) Go
-  offline and repeat as browser navigations. Expected: `/health` returns 200,
-  backend paths never return SSR or offline HTML, and none enter Cache Storage.
-  Evidence: `03-backend.txt` and `03-cache.png`. Cleanup: shared. Status: pending.
-- [ ] **QR-WEB-04 (P0): Analytics consent and privacy.** Purpose: block GA
-  until consent and exclude user input from both providers. Prerequisites:
-  01, isolated GA and Umami properties and their public env values. Inputs:
-  `/?qa=private-marker` and QR content `example-private-text`. Steps: (1) With
-  analytics disabled, open the URL. (2) Rebuild with analytics enabled; open
-  it in a clean profile and edit the QR input. (3) Select analytics opt-in,
-  reload, then opt out and reload. Expected: no provider requests in step 1;
-  only Umami before opt-in; GA after opt-in; GA stops after opt-out; neither
-  provider receives the query marker or QR text. Evidence: `04-analytics.txt`
-  with sanitized request-field names and counts. Cleanup: shared. Status: pending.
-- [ ] **QR-WEB-05 (P2): Search metadata.** Purpose: index only the production
-  public page. Prerequisites: dev origin and 01. Inputs: `/`, `/robots.txt`,
-  `/sitemap.xml`, `/missing-qa-page`. Steps: (1) Use `curl -i` for each path
-  on both origins. (2) Inspect HTML title, description, canonical, Open Graph,
-  and Twitter tags on `/`. Expected: production sitemap lists only the
-  canonical home URL; development excludes crawlers and has no canonical;
-  unknown paths are not indexed. Evidence: `05-discovery.txt`. Cleanup:
-  shared. Status: pending.
+- [ ] **QR-SHELL-01 (P1): Build and document.** Purpose: verify Bun SSR, CSS
+      extraction, and accessible shell. Prerequisites: shared setup and editor
+      route. Inputs: `/` and `/missing-qa-page`. Steps: (1) Run `bun run build`
+      and `bun run --filter @qr/web start` from root; set `PUBLIC_ORIGIN` to the
+      QA HTTPS origin before building. (2) Open both paths in Playwriter;
+      inspect console and HTML response. (3) On `/`, use Tab, then Enter on the
+      skip link. Expected: SSR sends page content, styles apply during
+      hydration, missing route shows a 404 and a home link, and skip link moves
+      focus to main. Evidence: `01-shell.txt` and `01-focus.png`. Cleanup:
+      shared. Status: pending.
+- [ ] **QR-SHELL-02 (P1): Install, offline, and update.** Purpose: verify PWA
+      manifest, navigation fallback, and user-controlled updates. Prerequisites:
+      01 and an empty QA browser profile. Inputs: `/`, `/manifest.webmanifest`,
+      `/sw.js`. Steps: (1) Open `/` online; inspect the manifest, install
+      status, and worker response headers. (2) After the worker controls the
+      tab, go offline and reload. (3) Go online, build a second revision with a
+      changed public asset, restart SSR, then reload and accept the update
+      prompt. Expected: 192/512 and maskable icons load; worker has `no-cache`
+      and root scope; offline page loads; update waits for consent and removes
+      old caches. Evidence: `02-pwa.txt` and `02-offline.png`. Cleanup: shared.
+      Status: pending.
+- [ ] **QR-SHELL-03 (P0): Backend routing and cache exclusion.** Purpose: keep
+      API and protected responses out of frontend and precache. Prerequisites:
+      isolated Axum from QR-API-01, dev origin, then 01 with same-origin proxy.
+      Inputs: `/health`, `/api/unknown`, `/auth/unknown`, `/r/qa-missing`,
+      `/openapi.json`. Steps: (1) Request each path through the web origin with
+      `curl -i`. (2) Inspect production Cache Storage after the requests. (3) Go
+      offline and repeat as browser navigations. Expected: `/health` returns
+      200, backend paths never return SSR or offline HTML, and none enter Cache
+      Storage. Evidence: `03-backend.txt` and `03-cache.png`. Cleanup: shared.
+      Status: pending.
+- [ ] **QR-SHELL-04 (P0): Analytics consent and privacy.** Purpose: block GA
+      until consent and exclude user input from both providers. Prerequisites:
+      01, isolated GA and Umami properties and their public env values. Inputs:
+      `/?qa=private-marker` and QR content `example-private-text`. Steps: (1)
+      With analytics disabled, open the URL. (2) Rebuild with analytics enabled;
+      open it in a clean profile and edit the QR input. (3) Select analytics
+      opt-in, reload, then opt out and reload. Expected: no provider requests in
+      step 1; only Umami before opt-in; GA after opt-in; GA stops after opt-out;
+      neither provider receives the query marker or QR text. Evidence:
+      `04-analytics.txt` with sanitized request-field names and counts. Cleanup:
+      shared. Status: pending.
+- [ ] **QR-SHELL-05 (P2): Search metadata.** Purpose: index only the production
+      public page. Prerequisites: dev origin and 01. Inputs: `/`, `/robots.txt`,
+      `/sitemap.xml`, `/missing-qa-page`. Steps: (1) Use `curl -i` for each path
+      on both origins. (2) Inspect HTML title, description, canonical, Open
+      Graph, and Twitter tags on `/`. Expected: production sitemap lists only
+      the canonical home URL; development excludes crawlers and has no
+      canonical; unknown paths are not indexed. Evidence: `05-discovery.txt`.
+      Cleanup: shared. Status: pending.
 
-Coverage: build and accessibility 01; install and recovery 02; proxy and
-cache isolation 03; analytics consent and privacy 04; SEO 05. Editor input and
-API data workflows have separate cases. Payments are not used by this shell.
+Coverage: build and accessibility 01; install and recovery 02; proxy and cache
+isolation 03; analytics consent and privacy 04; SEO 05. Editor input and API
+data workflows have separate cases. Payments are not used by this shell.
 
 ## Rust API and dynamic codes
 
-Run only with approval on isolated PostgreSQL. Use Rust 1.97.1, `curl` and
-setup in `README.md` from repository root. Set `PUBLIC_ORIGIN` to
+Run only with approval on isolated PostgreSQL. Use Rust 1.97.1, `curl` and setup
+in `README.md` from repository root. Set `PUBLIC_ORIGIN` to
 `http://localhost:3000` and `API_BIND` to `127.0.0.1:4000`. Use two issuer test
-accounts, A and B, and a fresh `AUTH_SESSION_KEY`. Use the public origin for
-all requests. Save sanitized evidence under `docs/qa/backend/`; omit OAuth
-codes, tokens, cookie values and secrets. Stop only processes started for QA
-and remove only isolated data on completion. Run 01 first, then P0 before P1.
+accounts, A and B, and a fresh `AUTH_SESSION_KEY`. Use the public origin for all
+requests. Save sanitized evidence under `docs/qa/backend/`; omit OAuth codes,
+tokens, cookie values and secrets. Stop only processes started for QA and remove
+only isolated data on completion. Run 01 first, then P0 before P1.
 
 - [ ] **QR-API-01 (P1): Migration and readiness.** Purpose: verify migration
       history and health. Prerequisites: isolated empty PostgreSQL. Inputs:
-      isolated `DATABASE_URL`. Steps: (1) Run `cargo run --locked -p
-      qr-migration -- up` twice from root. (2) Start `cargo run --locked -p
-      qr-server` and the web proxy from root. (3) Request `/health` and
-      `/ready` with `curl -i`. Expected: the second migration applies nothing;
-      both endpoints return 200. Evidence: `01-setup.txt`, migration and HTTP
-      output. Cleanup: shared. Status: pending.
-- [ ] **QR-API-02 (P0): OpenAuth and logout.** Purpose: verify callback,
-      one-use state, return allowlist, and session invalidation. Prerequisites:
-      01 and issuer approval for the exact callback. Inputs: account A,
+      isolated `DATABASE_URL`. Steps: (1) Run
+      `cargo run --locked -p     qr-migration -- up` twice from root. (2) Start
+      `cargo run --locked -p     qr-server` and the web proxy from root. (3)
+      Request `/health` and `/ready` with `curl -i`. Expected: the second
+      migration applies nothing; both endpoints return 200. Evidence:
+      `01-setup.txt`, migration and HTTP output. Cleanup: shared. Status:
+      pending.
+- [ ] **QR-API-02 (P0): OpenAuth and logout.** Purpose: verify callback, one-use
+      state, return allowlist, and session invalidation. Prerequisites: 01 and
+      issuer approval for the exact callback. Inputs: account A,
       `/auth/authorize?return_to=%2F%3Fmode%3Ddynamic` and
       `/auth/authorize?return_to=%2F%2Fexample.org`. Steps: (1) Open the first
       route and sign in. (2) Request `/api/codes`; replay the completed callback
-      locally without saving its URL. (3) Open the second authorize URL.
-      (4) POST `/auth/logout` from the public origin and request `/api/codes`
-      again. Expected: Google and PKCE S256; success returns to `/?mode=dynamic`
-      and sets host-only HttpOnly SameSite=Lax cookies; replay and unsafe
-      target give 400; logout gives 204 and clears the cookie; list gives 401.
+      locally without saving its URL. (3) Open the second authorize URL. (4)
+      POST `/auth/logout` from the public origin and request `/api/codes` again.
+      Expected: Google and PKCE S256; success returns to `/?mode=dynamic` and
+      sets host-only HttpOnly SameSite=Lax cookies; replay and unsafe target
+      give 400; logout gives 204 and clears the cookie; list gives 401.
       Evidence: `02-auth.txt`, statuses and cookie attribute names only.
       Cleanup: shared. Status: pending.
 - [ ] **QR-API-03 (P0): Ownership.** Purpose: protect private codes.
       Prerequisites: 01 and separate sessions for A and B. Inputs: create as A
-      with `{"name":"Private QA","url":"https://example.org/qa"}`. Steps:
-      (1) From B, list, PATCH A's returned ID with the same JSON, and DELETE
-      that ID. (2) From A, list. Expected: B's list excludes the ID; writes
-      give 404; A retains the unchanged code. Evidence: `03-isolation.txt`,
-      statuses and synthetic rows. Cleanup: delete as A. Status: pending.
+      with `{"name":"Private QA","url":"https://example.org/qa"}`. Steps: (1)
+      From B, list, PATCH A's returned ID with the same JSON, and DELETE that
+      ID. (2) From A, list. Expected: B's list excludes the ID; writes give 404;
+      A retains the unchanged code. Evidence: `03-isolation.txt`, statuses and
+      synthetic rows. Cleanup: delete as A. Status: pending.
 - [ ] **QR-API-04 (P0): Write origin.** Purpose: prevent cross-origin writes.
       Prerequisites: 01 and a local cookie jar for A. Inputs: JSON
-      `{"name":"Origin QA","url":"https://example.org/origin"}`. Steps:
-      (1) POST `/api/codes` with the cookie and `Content-Type: application/json`
-      using `curl`, once with no Origin, once with `Origin: https://example.org`,
-      and once with two Origin headers. (2) List as A. Expected: all writes
-      give 403 and no row is stored. Evidence: `04-csrf.txt`, statuses and
-      list. Cleanup: delete the cookie jar; shared. Status: pending.
+      `{"name":"Origin QA","url":"https://example.org/origin"}`. Steps: (1) POST
+      `/api/codes` with the cookie and `Content-Type: application/json` using
+      `curl`, once with no Origin, once with `Origin: https://example.org`, and
+      once with two Origin headers. (2) List as A. Expected: all writes give 403
+      and no row is stored. Evidence: `04-csrf.txt`, statuses and list. Cleanup:
+      delete the cookie jar; shared. Status: pending.
 - [ ] **QR-API-05 (P1): Edit, scans, and delete.** Purpose: verify atomic
       counts, stable IDs and immediate redirects. Prerequisites: 01 and A's
-      session. Inputs: create `{"name":"Scan QA","url":"https://example.org/first"}`
-      then update to `{"name":"Scan QA edited","url":"https://example.org/second"}`.
-      Steps: (1) POST `/api/codes` with matching Origin and record ID.
-      (2) Without cookies, use `curl -I` for one HEAD and `curl -i` for 16
-      parallel GETs to `/r/{id}` without following redirects. (3) List, PATCH
-      with matching Origin, and scan again. (4) DELETE with matching Origin
-      and retry GET. Expected: create gives 201 and scans 0; all redirects
-      give 307 and `Cache-Control: no-store`; HEAD does not count; list gives
-      scans 16; PATCH gives 200 and preserves scans; next scan uses second
-      URL; DELETE gives 204 and final GET gives 404. Evidence: `05-scans.txt`,
-      statuses, Locations and counts. Cleanup: remove code if needed.
-      Status: pending.
+      session. Inputs: create
+      `{"name":"Scan QA","url":"https://example.org/first"}` then update to
+      `{"name":"Scan QA edited","url":"https://example.org/second"}`. Steps: (1)
+      POST `/api/codes` with matching Origin and record ID. (2) Without cookies,
+      use `curl -I` for one HEAD and `curl -i` for 16 parallel GETs to `/r/{id}`
+      without following redirects. (3) List, PATCH with matching Origin, and
+      scan again. (4) DELETE with matching Origin and retry GET. Expected:
+      create gives 201 and scans 0; all redirects give 307 and
+      `Cache-Control: no-store`; HEAD does not count; list gives scans 16; PATCH
+      gives 200 and preserves scans; next scan uses second URL; DELETE gives 204
+      and final GET gives 404. Evidence: `05-scans.txt`, statuses, Locations and
+      counts. Cleanup: remove code if needed. Status: pending.
 - [ ] **QR-API-06 (P1): Validation and OpenAPI.** Purpose: verify boundary
-      responses and specification. Prerequisites: 01 and A's session.
-      Inputs: missing `name`, whitespace-only name, a 121-character name,
+      responses and specification. Prerequisites: 01 and A's session. Inputs:
+      missing `name`, whitespace-only name, a 121-character name,
       `javascript:alert(1)` as URL, a URL with credentials, malformed JSON,
       unknown field, and valid `Café 東京` with `https://example.org/`. Steps:
       (1) POST each input with matching Origin. (2) List and request
-      `/api/unknown` and `/openapi.json`. (3) Run `cargo run --locked -p
-      qr-server --bin export-openapi` from root; compare parsed JSON with the
-      served specification. Expected: invalid inputs give 400 and no writes;
-      valid input returns 201 with `id`, `name`, `url`, `scans`; unknown path
-      gives 404 JSON; both specifications agree and include cookie and Origin
-      requirements. Evidence: `06-contract.txt`, statuses and comparison.
-      Cleanup: delete Unicode row. Status: pending.
-- [ ] **QR-API-07 (P0): Refresh and revocation.** Purpose: verify rotation
-      and rejection of an invalid refresh grant. Prerequisites: 01 and an
-      issuer operator who can revoke a test grant and confirm access expiry.
-      Inputs: test session A. Steps: (1) Sign in and wait for access expiry.
-      (2) In parallel, make two authenticated GETs to `/api/codes`.
-      (3) Revoke the grant, wait for next access expiry, and repeat the list.
-      Expected: both first requests give 200; after revocation requests give
-      401 and no code data. Evidence: `07-refresh.txt`, times and statuses
-      only. Cleanup: shared. Status: pending; requires test-grant support.
+      `/api/unknown` and `/openapi.json`. (3) Run
+      `cargo run --locked -p     qr-server --bin export-openapi` from root;
+      compare parsed JSON with the served specification. Expected: invalid
+      inputs give 400 and no writes; valid input returns 201 with `id`, `name`,
+      `url`, `scans`; unknown path gives 404 JSON; both specifications agree and
+      include cookie and Origin requirements. Evidence: `06-contract.txt`,
+      statuses and comparison. Cleanup: delete Unicode row. Status: pending.
+- [ ] **QR-API-07 (P0): Refresh and revocation.** Purpose: verify rotation and
+      rejection of an invalid refresh grant. Prerequisites: 01 and an issuer
+      operator who can revoke a test grant and confirm access expiry. Inputs:
+      test session A. Steps: (1) Sign in and wait for access expiry. (2) In
+      parallel, make two authenticated GETs to `/api/codes`. (3) Revoke the
+      grant, wait for next access expiry, and repeat the list. Expected: both
+      first requests give 200; after revocation requests give 401 and no code
+      data. Evidence: `07-refresh.txt`, times and statuses only. Cleanup:
+      shared. Status: pending; requires test-grant support.
 
 Coverage: setup 01; auth and isolation 02–04, 07; codes and API 03–06;
 concurrency 05 and 07. QA-001–007 cover the related product workflows. PWA,
-payments, client analytics, and UI accessibility are outside the Rust API
-scope. Builds, database changes, endpoint probes, browser checks, and deploys
-need separate approval.
+payments, client analytics, and UI accessibility are outside the Rust API scope.
+Builds, database changes, endpoint probes, browser checks, and deploys need
+separate approval.
+
+### Editor-specific checks
+
+Setup: isolated web and Axum services on the configured same-origin web URL,
+with `/api`, `/auth` and `/r` forwarded to Axum. Use QA.md backend setup for
+isolated PostgreSQL and test accounts A and B. Work from the repository root.
+Save sanitized evidence under ignored `docs/qa/qr-editor/`. Do not save real
+contact details, Wi-Fi credentials or session data. Run P0 first. Build and
+browser/HTTP work require QA approval.
+
+- [ ] QR-EDITOR-01 (P0), local payload and privacy. Inputs: URL
+      `https://example.org/qr`, text `Café 東京\nQR`, Email `qa@example.org`,
+      Phone `+12025550123`, SMS to that number with `Café & tea`, Wi-Fi `QA;net`
+      with test password `pa:ss`, and contact `QA, Example` with that phone and
+      email. Open `/`, select each kind, enter its values and press Generate QR.
+      Decode each saved image independently. Expect exact text or the
+      corresponding escaped standard payload. After the page loads, network
+      activity must not include local payloads or require API access. Save
+      `01-payloads.txt` with synthetic decoded values and observed request
+      paths. Remove local downloads.
+- [ ] QR-EDITOR-02 (P1), validation and exports. At `/`, submit an empty text,
+      `javascript:alert(1)` as a website, and an over-limit local payload.
+      Expect field or capacity feedback, no incorrect download, and focus on the
+      first invalid field for field errors. Generate `https://example.org/qr`,
+      set dark `#17304A`, light `#FFFFFF`, and label `Example & Co`; download
+      SVG and PNG. Decode both and compare the payload and label; check the
+      four-module quiet zone. Set equal colors and confirm downloads are
+      unavailable until corrected. Save `02-exports.txt` and synthetic SVG/PNG.
+      Remove local downloads.
+- [ ] QR-EDITOR-03 (P0), private management. In a signed-out browser open `/`
+      and choose Dynamic codes. Expect a sign-in action and no list or write
+      controls. Sign in as A; create `Private QR QA` pointing to
+      `https://example.org/qr`. Open the editor as B in a separate profile.
+      Expect A's row is not present; the browser cannot edit or delete it. Check
+      backend isolation in QR-API-03. Save `03-isolation.txt` with observed UI
+      states, no cookies. Delete as A.
+- [ ] QR-EDITOR-04 (P1), dynamic identity and counts. As A open Dynamic codes;
+      create `Scan QA` at `https://example.org/first`. Expect 0 scans and a QR
+      that decodes to the web origin `/r/{id}`. Copy its scan URL without
+      opening it and confirm the count stays at 0. Open it once in a signed-out
+      profile; expect the first destination. Refresh counts, expect 1. Edit the
+      destination to `https://example.org/second`; decode a new export and
+      compare to the first. Reopen the scan URL; expect the second destination,
+      then 2 after refresh. Cancel deletion, confirm the row remains, then
+      confirm deletion. Expect the row and preview to clear and the previous
+      scan URL to return 404. Save `04-lifecycle.txt` with scan URLs, counts,
+      and destinations. Delete any row left behind.
+- [ ] QR-EDITOR-05 (P1), network failure and navigation. As A open Dynamic codes
+      with API/network unavailable. Expect retry feedback, not an empty list or
+      sign-in error. Restore connectivity and press Refresh codes. Enter an
+      invalid destination and confirm no write; interrupt a valid write and
+      verify the UI reports failure without automatic write retries. Refresh to
+      reconcile before repeating. At a 320 CSS pixel viewport and 200% zoom,
+      navigate both editor modes by keyboard; check labels, focus, form errors,
+      status messages and no horizontal page overflow. Save `05-recovery.txt`
+      and sanitized screenshots. Restore network, zoom and viewport; delete QA
+      data if a write reached Axum.
+
+Coverage: payloads/privacy 01; branding/export/validation 02; auth/isolation 03;
+CRUD, redirect identity, scan counts, delete confirmation 04; recovery and
+accessible layout 05. PWA, deployment and payment behavior are outside this
+change.
