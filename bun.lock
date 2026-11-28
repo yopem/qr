@@ -5,6 +5,7 @@
     "": {
       "name": "qr",
       "devDependencies": {
+        "@types/node": "24.19.2",
         "@yopem-ui/oxlint-plugin": "0.2.1",
         "@yopem/eslint-plugin": "0.1.0",
         "@yopem/typescript-config": "0.2.5",

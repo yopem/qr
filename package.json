@@ -8,6 +8,7 @@
   "type": "module",
   "scripts": {
     "dev": "turbo run dev --filter=@qr/web",
+    "db:local": "bun scripts/local-postgres.ts",
     "build": "turbo run build --filter=@qr/web",
     "lint": "bun run --filter @qr/web routes:generate && bun lint --no-script && bun run --filter @qr/server lint",
     "lint:fix": "bun run --filter @qr/web routes:generate && bun lint --no-script --fix",
@@ -16,9 +17,10 @@
     "openapi:export": "cargo run --locked --quiet -p qr-server --bin export-openapi",
     "openapi:generate": "bun run --filter @qr/api generate",
     "openapi:check": "bun run --filter @qr/api generate --check",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "bun check -p tsconfig.json && turbo run typecheck"
   },
   "devDependencies": {
+    "@types/node": "24.19.2",
     "@yopem-ui/oxlint-plugin": "0.2.1",
     "@yopem/eslint-plugin": "0.1.0",
     "@yopem/typescript-config": "0.2.5",

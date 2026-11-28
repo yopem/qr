@@ -20,12 +20,14 @@ test -e .env || cp .env.example .env
 chmod 600 .env
 ```
 
-Set `LOCAL_POSTGRES_PASSWORD` in `.env`. Set `DATABASE_URL` to
-`postgresql://qr:PASSWORD@127.0.0.1:5432/qr` with the same password. URL-encode
-its special characters in `DATABASE_URL`. If port 5432 is in use, set
-`LOCAL_POSTGRES_PORT` to a free port and use that port in `DATABASE_URL`. Keep
-the existing password for an existing volume. The image uses
-`LOCAL_POSTGRES_PASSWORD` only when it initializes a new database.
+Set `DATABASE_URL` in `.env`. Axum and the migration use this same setting
+locally and in production. For the local Compose database, use
+`postgresql://qr:PASSWORD@127.0.0.1:5433/qr`. Use a random password for a new
+volume and percent-encode its special characters. Set a free loopback port in
+the URL for a new container. For an existing container, keep its port and
+password. Remove obsolete `LOCAL_POSTGRES_PASSWORD` and `LOCAL_POSTGRES_PORT`
+entries from an existing `.env` after you confirm that `DATABASE_URL` matches
+the container. Do not replace other values in the file.
 
 Set `AUTH_SESSION_KEY` to the Base64 encoding of 32 random bytes
 (`openssl rand -base64 32`). Keep the key stable; changing it invalidates
@@ -34,25 +36,29 @@ for values if you source `.env`.
 
 Use the existing `https://auth.yopem.com` issuer. Confirm `AUTH_CLIENT_ID` with
 the issuer operator and obtain approval for the exact callback,
-`http://localhost:3000/auth/callback`, before testing sign-in.
+`http://localhost:13002/auth/callback`, before testing sign-in.
 
 Check `podman ps -a`, `podman volume ls`, and `ss -ltn` before startup. Do not
 stop another project's database to free a port. With Podman, run these commands
 as your normal user:
 
 ```sh
-podman compose --project-name qr-local up -d --no-recreate postgres
-podman compose --project-name qr-local ps
-podman compose --project-name qr-local exec -T postgres pg_isready -h 127.0.0.1 -U qr -d qr
+bun run db:local
+podman ps -a --filter name=qr-local_postgres_1
+podman exec qr-local_postgres_1 pg_isready -h 127.0.0.1 -U qr -d qr
 ```
 
-Wait for `accepting connections` before you continue. The database listens only
-on loopback. To stop it and keep its volume, run
-`podman compose --project-name qr-local stop postgres`. Do not remove the
-volume. If rootless startup fails, check `podman info` and
-`podman compose version` before retrying. Do not switch to `sudo`; root uses
-separate container and volume storage. With Docker Compose v2, use
-`docker compose up -d --wait postgres` and `docker compose stop postgres`.
+The bootstrap takes the host port and password from `DATABASE_URL`. It starts
+PostgreSQL without replacing an existing container or volume. The password only
+sets credentials when PostgreSQL initializes an empty volume. A URL change does
+not change a running database's port or password. Wait for
+`accepting connections` before you continue. PostgreSQL listens only on
+loopback. Stop it with `podman stop qr-local_postgres_1`. Do not remove its
+volume. If startup fails, check `podman info` and `podman compose version`. Do
+not use `sudo`; root uses separate container and volume storage. Do not print
+the resolved Compose configuration because it contains the password. With Docker
+Compose v2, use `bun run db:local docker` and use `qr-local-postgres-1` for the
+status, readiness, and stop commands.
 
 Run the migration only after confirming the isolated database target:
 
@@ -64,8 +70,8 @@ cargo run --locked -p qr-migration -- up
 cargo run --locked -p qr-server
 ```
 
-In a second terminal, run `bun run dev`. Open `http://localhost:3000`, not the
-Axum listener at `127.0.0.1:4000`. The development proxy sends API requests to
+In a second terminal, run `bun run dev`. Open `http://localhost:13002`, not the
+Axum listener at `127.0.0.1:18002`. The development proxy sends API requests to
 Axum. Keep the web URL and `PUBLIC_ORIGIN` identical, including host and port.
 
 For local QR generation only, run `bun run dev` without PostgreSQL or Axum.
@@ -111,7 +117,7 @@ For a standalone web build, set `PUBLIC_ORIGIN` to the HTTPS address of the
 public proxy, then run `bun run build` and `bun run --filter @qr/web start` from
 the repository root. The proxy must send backend paths to Axum. For a local
 smoke check, you can build with an HTTP loopback origin such as
-`http://localhost:3000`. Keep HTTPS for deployments. The service worker runs
+`http://localhost:13002`. Keep HTTPS for deployments. The service worker runs
 only in production mode and needs a secure browser context.
 
 Analytics is off by default. To use it, set `PUBLIC_ANALYTICS_ENABLED=true`
@@ -132,6 +138,7 @@ only ports 80 and 443. Point the public hostname to this host. Keep those ports
 available for Caddy and certificate validation. Keep the Caddy data volume to
 retain its certificates. The database is external to this stack and must be
 reachable from the API container. Do not use `localhost` for that database.
+Caddy connects to Axum on port `18002` and Bun SSR on port `13002`.
 
 Set these values in a private `.env.production` file or inject them from the
 platform's secret store:
