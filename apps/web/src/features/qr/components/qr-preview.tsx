@@ -8,6 +8,7 @@ import { HStack } from "@/components/ui/hstack"
 import { Input } from "@/components/ui/input"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
+import { Wrap } from "@/components/ui/wrap"
 import {
   downloadArtwork,
   hasScanContrast,
@@ -147,7 +148,7 @@ export function QrPreview({
               Choose a darker code and a lighter background for reliable scans.
             </Text>
           )}
-          <HStack>
+          <Wrap>
             <Button
               variant="outline"
               disabled={!artwork || !scanContrast || exporting}
@@ -162,7 +163,7 @@ export function QrPreview({
             >
               Download PNG
             </Button>
-          </HStack>
+          </Wrap>
           <output>{exporting ? "Preparing download…" : exportMessage}</output>
         </Stack>
       </CardPanel>
