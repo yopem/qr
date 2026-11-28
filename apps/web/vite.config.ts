@@ -77,7 +77,7 @@ export default defineConfig(({ command }) => {
     envDir: fileURLToPath(new URL("../..", import.meta.url)),
     server: {
       host: "localhost",
-      port: 3000,
+      port: 13002,
       strictPort: true,
     },
     resolve: { tsconfigPaths: true, alias: { "@": source } },
@@ -93,15 +93,15 @@ export default defineConfig(({ command }) => {
         preset: "bun",
         // Nitro handles these requests before Vite's development proxy.
         devProxy: {
-          "/api": "http://127.0.0.1:4000",
-          "/api/**": "http://127.0.0.1:4000",
-          "/auth": "http://127.0.0.1:4000",
-          "/auth/**": "http://127.0.0.1:4000",
-          "/r": "http://127.0.0.1:4000",
-          "/r/**": "http://127.0.0.1:4000",
-          "/openapi.json": "http://127.0.0.1:4000",
-          "/health": "http://127.0.0.1:4000",
-          "/ready": "http://127.0.0.1:4000",
+          "/api": "http://127.0.0.1:18002",
+          "/api/**": "http://127.0.0.1:18002",
+          "/auth": "http://127.0.0.1:18002",
+          "/auth/**": "http://127.0.0.1:18002",
+          "/r": "http://127.0.0.1:18002",
+          "/r/**": "http://127.0.0.1:18002",
+          "/openapi.json": "http://127.0.0.1:18002",
+          "/health": "http://127.0.0.1:18002",
+          "/ready": "http://127.0.0.1:18002",
         },
         routeRules: {
           "/sw.js": {

@@ -24,7 +24,7 @@ pub struct AuthConfig {
 impl Config {
     pub fn from_env() -> Result<Self, io::Error> {
         let bind = optional("API_BIND")?
-            .unwrap_or_else(|| "127.0.0.1:4000".to_owned())
+            .unwrap_or_else(|| "127.0.0.1:18002".to_owned())
             .parse()
             .map_err(|_| invalid("API_BIND"))?;
         let trusted_proxy_ip = optional("TRUSTED_PROXY_IP")?

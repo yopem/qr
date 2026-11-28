@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "start": "bun .output/server/index.mjs",
+    "start": "NITRO_PORT=${NITRO_PORT:-13002} bun .output/server/index.mjs",
     "lint": "bun run routes:generate && bun lint --no-script --type-aware",
     "lint:fix": "bun run routes:generate && bun lint --no-script --fix --type-aware",
     "format:check": "bun fmt --check",

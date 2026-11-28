@@ -10,12 +10,12 @@
 
 	@api path /api /api/* /auth /auth/* /r /r/* /openapi.json /health /ready
 	handle @api {
-		reverse_proxy api:4000 {
+		reverse_proxy api:18002 {
 			header_up X-Real-IP {http.request.remote.host}
 		}
 	}
 
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy web:13002
 	}
 }
