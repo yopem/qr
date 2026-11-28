@@ -115,7 +115,7 @@ export default defineConfig(({ command }) => {
         },
       }),
       viteReact(),
-      VitePWA({
+      ...VitePWA({
         strategies: "injectManifest",
         srcDir: "src/service-worker",
         outDir: ".output/public",
@@ -123,13 +123,22 @@ export default defineConfig(({ command }) => {
         registerType: "prompt",
         injectRegister: false,
         manifest: false,
-        includeAssets: ["manifest.webmanifest", "offline.html"],
+        includeAssets: [
+          "manifest.webmanifest",
+          "offline.html",
+          "offline.css",
+          "icons/*.png",
+        ],
         injectManifest: {
           buildPlugins: { vite: [singleServiceWorkerOutput()] },
           globPatterns: ["**/*.{js,css,woff2,png,svg}"],
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         },
-      }),
+      }).map((plugin): Plugin => ({
+        ...plugin,
+        // Build the worker before Nitro records the public asset metadata.
+        applyToEnvironment: (environment) => environment.name === "client",
+      })),
     ],
     css: { postcss: { plugins: [stylexPostcss] } },
   }
