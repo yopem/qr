@@ -1,0 +1,70 @@
+name: qr
+
+services:
+  api:
+    platform: linux/amd64
+    build:
+      context: ${CONTAINER_CONTEXT:?Set CONTAINER_CONTEXT to the clean archive}
+      dockerfile: deploy/api.Dockerfile
+    environment:
+      API_BIND: 0.0.0.0:4000
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the HTTPS origin}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      AUTH_CLIENT_ID: ${AUTH_CLIENT_ID:?Set AUTH_CLIENT_ID}
+      AUTH_SESSION_KEY: ${AUTH_SESSION_KEY:?Set AUTH_SESSION_KEY}
+      TRUSTED_PROXY_IP: 172.31.247.2
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 50s
+    restart: unless-stopped
+    networks: [edge]
+
+  web:
+    platform: linux/amd64
+    build:
+      context: ${CONTAINER_CONTEXT:?Set CONTAINER_CONTEXT to the clean archive}
+      dockerfile: deploy/web.Dockerfile
+      args:
+        PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the HTTPS origin}
+    environment:
+      NODE_ENV: production
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the HTTPS origin}
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: "3000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    restart: unless-stopped
+    networks: [edge]
+
+  caddy:
+    image: caddy:2.10.2-alpine
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to the HTTPS origin}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - type: bind
+        source: ${CONTAINER_CONTEXT:?Set CONTAINER_CONTEXT}/deploy/Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    networks:
+      edge:
+        ipv4_address: 172.31.247.2
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.31.247.0/24
+
+volumes:
+  caddy-data:
+  caddy-config:

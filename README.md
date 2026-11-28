@@ -1,220 +1,136 @@
 # Yopem QR
 
-An open-source, modern, full-featured QR code management platform built with SvelteKit. Create,
-customize, scan, and manage QR codes with an intuitive interface and powerful features. Perfect for
-developers, marketers, and anyone needing dynamic QR code solutions with analytics and
-customization.
-
-![preview](https://raw.githubusercontent.com/yopem/qr/main/preview.png) <br />
-
-## Features
-
-### QR Code Generation
-
-Create static and dynamic QR codes with custom URLs and content. Generate unlimited QR codes for
-links, text, contacts, WiFi credentials, and more.
-
-### Visual Customization
-
-Personalize QR codes with custom colors, patterns, corner styles, and designs. Make your QR codes
-match your brand identity with powerful customization options.
-
-### QR Code Scanning
-
-Scan QR codes via camera or upload images for instant decoding. Built-in scanner works seamlessly on
-desktop and mobile devices.
-
-### User Authentication
-
-Secure login with OpenAuth for personalized QR code management. Each user has their own private
-collection of QR codes.
-
-### Dashboard Management
-
-View, edit, delete, and organize your QR codes in one place. Powerful dashboard with filtering,
-sorting, and search capabilities.
-
-### Bulk Operations
-
-Select and manage multiple QR codes at once. Perform actions like delete, export, or update on
-multiple QR codes simultaneously.
-
-### Short Links
-
-Automatic short URL generation for dynamic QR codes. Track clicks and analytics for your dynamic QR
-codes.
-
-### Responsive Design
-
-Seamless experience across desktop and mobile devices. Fully responsive interface optimized for all
-screen sizes.
-
-## Tech Stack
-
-- **Runtime**: Bun
-- **Framework**: SvelteKit 2 with Svelte 5 (runes)
-- **Language**: TypeScript
-- **UI**: Tailwind CSS
-- **Database**: PostgreSQL with Drizzle ORM
-- **Build Tool**: Vite
-- **Authentication**: OpenAuth
-
-## Prerequisites
-
-### For Local Development
-
-- [Bun](https://bun.sh) 1.3 or higher
-- PostgreSQL database
-- Git
-- **OpenAuth Issuer** - Required for authentication
-  ([setup guide](https://openauth.js.org/docs/issuer/))
-
-## Installation
-
-### Local Development Setup
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/yopem/qr.git
-   cd qr
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   bun install
-   ```
-
-3. **Set up environment variables**
-
-   Copy the example environment file and configure it:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   Edit `.env` and configure the required variables (see
-   [Environment Variables](#environment-variables) section below).
-
-4. **Run database migrations**
-
-   ```bash
-   bun run db:generate && bun run db:migrate
-
-   ```
-
-5. **Start the development server**
-
-   ```bash
-   bun run dev
-   ```
-
-6. **Access the application**
-
-   Open your browser and navigate to [http://localhost:5173](http://localhost:5173)
-
-## Environment Variables
-
-### Required Variables
-
-| Variable       | Description                                                       | Example                                              |
-| -------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
-| `DATABASE_URL` | PostgreSQL connection string                                      | `postgresql://user:password@localhost:5432/yopem_qr` |
-| `AUTH_ISSUER`  | OpenAuth issuer URL (see [OpenAuth Setup](#openauth-setup) below) | `https://auth.example.com`                           |
-
-### OpenAuth Setup
-
-Yopem QR uses [OpenAuth](https://openauth.js.org/) for authentication. You need to set up an
-OpenAuth issuer to handle user authentication.
-
-#### Setting Up Your Issuer
-
-1. **Follow the official guide**: Visit
-   [OpenAuth Issuer Documentation](https://openauth.js.org/docs/issuer/) for detailed setup
-   instructions
-
-2. **Deploy your issuer**: You can deploy an OpenAuth issuer using:
-   - Your own server
-   - Serverless platforms (AWS Lambda, Cloudflare Workers, etc.)
-   - Container platforms (Docker, Kubernetes)
-
-3. **Configure the `AUTH_ISSUER` variable**: Once your issuer is running, set the `AUTH_ISSUER`
-   environment variable to your issuer's URL:
-
-   ```bash
-   AUTH_ISSUER=https://your-issuer-domain.com
-   ```
-
-4. **Important**: Without a properly configured OpenAuth issuer, the application will not be able to
-   authenticate users and login functionality will not work.
-
-#### Quick Start for Development
-
-For local development, you can run an OpenAuth issuer locally. Refer to the
-[OpenAuth documentation](https://openauth.js.org/docs/issuer/) for local setup instructions.
-
-For a complete list of environment variables, see [.env.example](.env.example).
-
-## Usage
-
-1. **Access the application** at `http://localhost:5173`
-
-2. **Create an account or log in** using the authentication system
-
-3. **Create your first QR code**:
-   - Click the "Generate QR Code" button
-   - Enter your URL or content
-   - Customize colors, patterns, and corner styles
-   - Download or save your QR code
-
-4. **Scan QR codes**:
-   - Navigate to the scanner page
-   - Allow camera access or upload an image
-   - View decoded content instantly
-
-5. **Manage your QR codes**:
-   - View all your QR codes in the dashboard
-   - Edit, delete, or duplicate QR codes
-   - Use bulk operations to manage multiple codes at once
-
-6. **Track analytics** for your dynamic QR codes and monitor usage
-
-## Available Commands
-
-| Command                | Description                         |
-| ---------------------- | ----------------------------------- |
-| `bun dev`              | Start development server            |
-| `bun run build`        | Build for production                |
-| `bun run preview`      | Preview production build            |
-| `bun run check`        | Run type checking with svelte-check |
-| `bun run lint`         | Run ESLint                          |
-| `bun run format:check` | Check code formatting with Prettier |
-| `bun run format:write` | Format code with Prettier           |
-| `bun run db:studio`    | Open Drizzle Studio (database GUI)  |
-| `bun run db:push`      | Push schema changes to database     |
-| `bun run db:generate`  | Generate new migration              |
-| `bun run db:migrate`   | Run databse migrations              |
-| `bun run db:pull`      | Pull schema from database           |
-
-## Development
-
-### Code Quality
-
-This project uses automated code quality tools. Before committing changes, ensure:
-
-```bash
-# Run linter
-bun run lint
-
-# Run type checking
-bun run check
-
-# Check formatting
-bun run format:check
+Create QR codes in the browser, or sign in to save dynamic QR codes. A dynamic
+code keeps its scan URL when you change its destination. The studio exports PNG
+and SVG images, and the dashboard shows scan counts for saved codes.
+
+The web app uses React, TanStack Start, and Bun. The API uses Rust, Axum, and
+PostgreSQL. They run as separate processes on one browser origin.
+
+## Local development
+
+Use Bun `1.4.6-canary.1+3f3202e42` (`bun --revision`), Rust from
+[`rust-toolchain.toml`](rust-toolchain.toml), and Docker Compose v2 or
+compatible Podman Compose. Run the commands from the repository root.
+
+```sh
+bun install --frozen-lockfile
+test -e .env || cp .env.example .env
+chmod 600 .env
 ```
+
+Set `LOCAL_POSTGRES_PASSWORD` in `.env`. Set `DATABASE_URL` to
+`postgresql://qr:PASSWORD@127.0.0.1:5432/qr` with the same password. URL-encode
+its special characters in `DATABASE_URL`. Set `AUTH_SESSION_KEY` to the Base64
+encoding of 32 random bytes (`openssl rand -base64 32`). Keep the key stable;
+changing it invalidates existing sessions. Do not commit local settings or keys.
+Use shell-safe quoting for values if you source `.env`.
+
+Use the existing `https://auth.yopem.com` issuer. Confirm `AUTH_CLIENT_ID` with
+the issuer operator and obtain approval for the exact callback,
+`http://localhost:3000/auth/callback`, before testing sign-in.
+
+Check for existing services before starting replacements. Start the local
+database and run the migration only after confirming the isolated target:
+
+```sh
+docker compose up -d --wait postgres
+set -a
+. ./.env
+set +a
+cargo run --locked -p qr-migration -- up
+cargo run --locked -p qr-server
+```
+
+In a second terminal, run `bun run dev`. Open `http://localhost:3000`, not the
+Axum listener at `127.0.0.1:4000`. The development proxy sends API requests to
+Axum. Keep the web URL and `PUBLIC_ORIGIN` identical, including host and port.
+The local PostgreSQL port is available only on loopback. `docker compose stop`
+stops the database and keeps its volume.
+
+Run `bun run lint`, `bun run format:check`, and `bun run typecheck` for the web
+workspaces. Run `cargo fmt --all -- --check` and
+`cargo clippy --workspace --all-targets --locked` for Rust.
+
+## Routing
+
+The development web proxy and production Caddy use the same public paths:
+
+| Requests                             | Service                       |
+| ------------------------------------ | ----------------------------- |
+| `/api`, `/api/*`                     | Axum JSON API                 |
+| `/auth`, `/auth/*`                   | Axum OpenAuth flow            |
+| `/r`, `/r/*`                         | Axum dynamic-code redirects   |
+| `/openapi.json`, `/health`, `/ready` | Axum specification and probes |
+| All other paths, including `/sw.js`  | Bun SSR and public assets     |
+
+The proxy preserves the request path and query. Browser API requests use the web
+origin. Axum checks that the `Origin` header on protected writes matches
+`PUBLIC_ORIGIN`. Do not add a separate public API host or enable CORS for this
+setup. Unknown API paths stay with Axum and do not return frontend HTML.
+
+## Production containers
+
+[`compose.production.yaml`](compose.production.yaml) runs Axum and Bun SSR in
+separate Linux amd64 containers. Caddy serves the HTTPS origin and publishes
+only ports 80 and 443. Point the public hostname to this host. Keep those ports
+available for Caddy and certificate validation. Keep the Caddy data volume to
+retain its certificates. The database is external to this stack and must be
+reachable from the API container. Do not use `localhost` for that database.
+
+Set these values in a private `.env.production` file or inject them from the
+platform's secret store:
+
+| Setting            | Value                                                       |
+| ------------------ | ----------------------------------------------------------- |
+| `PUBLIC_ORIGIN`    | HTTPS origin with no path, such as `https://qr.example.com` |
+| `DATABASE_URL`     | PostgreSQL URL for the approved deployment target           |
+| `AUTH_CLIENT_ID`   | Client approved for `<PUBLIC_ORIGIN>/auth/callback`         |
+| `AUTH_SESSION_KEY` | Stable Base64 key containing 32 random bytes                |
+
+Set permissions on the environment file to `600`. Only `PUBLIC_ORIGIN` goes to
+the web build. Do not put database or session values in build arguments. If the
+Compose subnet `172.31.247.0/24` overlaps an existing network, change it and
+update both Caddy's `ipv4_address` and Axum's `TRUSTED_PROXY_IP` together. Caddy
+replaces `X-Real-IP` with the address of its direct client. Axum trusts this
+header only from Caddy. Do not put another proxy in front of Caddy without a
+trusted-proxy review.
+
+### Build and release
+
+Run these commands only after build and release approval. Use the reviewed
+commit and a trusted Linux amd64 Bun binary at the pinned revision. This
+prepares a build context without local `.env` files or dependency caches:
+
+```sh
+export CONTAINER_CONTEXT="$(mktemp -d)"
+git archive --format=tar -o "$CONTAINER_CONTEXT/source.tar" HEAD &&
+  tar -xf "$CONTAINER_CONTEXT/source.tar" -C "$CONTAINER_CONTEXT" &&
+  rm "$CONTAINER_CONTEXT/source.tar"
+install -D -m 755 "$(bun --no-env-file -p process.execPath)" \
+  "$CONTAINER_CONTEXT/.container/bun"
+
+docker compose --env-file .env.production -f compose.production.yaml build
+```
+
+The web image checks the Bun revision. Keep the build context path available
+when you use this Compose file. Use the Caddy configuration from the same
+reviewed revision.
+
+Back up the database and confirm the migration target before applying schema
+changes. Migrations do not run on API startup. After approval, run:
+
+```sh
+docker compose --env-file .env.production -f compose.production.yaml \
+  run --rm --no-deps api qr-migration up
+docker compose --env-file .env.production -f compose.production.yaml \
+  up -d --no-build
+```
+
+`/health` checks the API process. `/ready` checks database readiness. Use the
+isolated preview checks in [`QA.md`](QA.md) before live release. Reverting an
+image does not revert a database migration.
 
 ## License
 
-This project is licensed under the [AGPL-3.0-or-later](LICENSE.md) license. This is a copyleft
-license that requires any derivative works to be distributed under the same license terms.
+[AGPL-3.0-or-later](LICENSE.md).
