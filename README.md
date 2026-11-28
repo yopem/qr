@@ -109,8 +109,10 @@ declaration and do not need to run the generator.
 
 For a standalone web build, set `PUBLIC_ORIGIN` to the HTTPS address of the
 public proxy, then run `bun run build` and `bun run --filter @qr/web start` from
-the repository root. The proxy must send backend paths to Axum. The service
-worker runs only in production mode and needs HTTPS or localhost.
+the repository root. The proxy must send backend paths to Axum. For a local
+smoke check, you can build with an HTTP loopback origin such as
+`http://localhost:3000`. Keep HTTPS for deployments. The service worker runs
+only in production mode and needs a secure browser context.
 
 Analytics is off by default. To use it, set `PUBLIC_ANALYTICS_ENABLED=true`
 before the web build. Set `PUBLIC_GA_MEASUREMENT_ID` for GA4, or set both

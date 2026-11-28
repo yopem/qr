@@ -42,10 +42,26 @@ const publicConfigSchema = z
     umamiWebsiteId: optionalText.pipe(z.uuid().optional()),
   })
   .refine(
-    (config) =>
-      !config.isProduction || config.publicOrigin?.startsWith("https://"),
+    ({ isProduction, publicOrigin }) => {
+      if (!isProduction) return true
+
+      if (!publicOrigin) return false
+
+      try {
+        const origin = new URL(publicOrigin)
+
+        return (
+          origin.protocol === "https:" ||
+          (origin.protocol === "http:" &&
+            ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname))
+        )
+      } catch {
+        return false
+      }
+    },
     {
-      message: "Set PUBLIC_ORIGIN to an HTTPS origin in production",
+      message:
+        "Set PUBLIC_ORIGIN to an HTTPS origin or a local loopback origin",
       path: ["publicOrigin"],
     },
   )
