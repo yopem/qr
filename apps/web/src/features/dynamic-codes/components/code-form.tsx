@@ -1,3 +1,4 @@
+import type { SubmitEvent } from "react"
 import type { ZodType } from "zod"
 
 import * as stylex from "@stylexjs/stylex"
@@ -18,17 +19,26 @@ import { editorStyles } from "@/features/qr/components/editor-layout"
 const fields: readonly {
   name: keyof CodeDetails
   label: string
-  schema: ZodType<string, string>
+  validators: Record<"onBlur" | "onSubmit", ZodType<string, string>>
   type: "text" | "url"
 }[] = [
-  { name: "name", label: "Code name", schema: codeName, type: "text" },
+  {
+    name: "name",
+    label: "Code name",
+    validators: { onBlur: codeName, onSubmit: codeName },
+    type: "text",
+  },
   {
     name: "url",
     label: "Destination URL",
-    schema: codeDestination,
+    validators: { onBlur: codeDestination, onSubmit: codeDestination },
     type: "url",
   },
 ]
+
+function preventFormSubmit(event: SubmitEvent<HTMLFormElement>) {
+  event.preventDefault()
+}
 
 export function CodeForm({
   code,
@@ -60,6 +70,11 @@ export function CodeForm({
     },
   })
 
+  function submitForm(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void form.handleSubmit()
+  }
+
   const heading = code ? "Edit dynamic code" : "New dynamic code"
 
   return (
@@ -69,13 +84,7 @@ export function CodeForm({
       autoComplete="off"
       aria-labelledby={`${id}-title`}
       {...stylex.props(editorStyles.form)}
-      onSubmit={(event) => {
-        event.preventDefault()
-
-        if (pending) return
-
-        void form.handleSubmit()
-      }}
+      onSubmit={pending ? preventFormSubmit : submitForm}
     >
       <Heading
         render={<h3>{heading}</h3>}
@@ -83,12 +92,8 @@ export function CodeForm({
         tabIndex={-1}
         data-qr-form-heading
       />
-      {fields.map(({ name, label, schema, type }) => (
-        <form.Field
-          key={name}
-          name={name}
-          validators={{ onBlur: schema, onSubmit: schema }}
-        >
+      {fields.map(({ name, label, validators, type }) => (
+        <form.Field key={name} name={name} validators={validators}>
           {(field) => {
             const inputId = `${id}-${name}`
             const issue = field.state.meta.errors[0]?.message

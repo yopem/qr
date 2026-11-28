@@ -77,10 +77,18 @@ export const localFields = {
 
 type LocalFields = typeof localFields
 
+function validateOnBlurAndSubmit(schema: z.ZodType<string, string>) {
+  return { onBlur: schema, onSubmit: schema }
+}
+
+const phoneValidators = validateOnBlurAndSubmit(phone)
+
+const textValidators = validateOnBlurAndSubmit(text)
+
 interface PayloadField {
   name: keyof LocalFields
   label: string
-  schema?: z.ZodType<string, string>
+  validators?: ReturnType<typeof validateOnBlurAndSubmit>
   control?: "textarea" | "password" | "email" | "tel" | "url"
   maxLength: number
 }
@@ -90,7 +98,7 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "url",
       label: "Website URL",
-      schema: websiteUrl,
+      validators: validateOnBlurAndSubmit(websiteUrl),
       control: "url",
       maxLength: 4096,
     },
@@ -99,7 +107,7 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "text",
       label: "Text",
-      schema: text,
+      validators: textValidators,
       control: "textarea",
       maxLength: 4096,
     },
@@ -108,7 +116,7 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "email",
       label: "Email address",
-      schema: email,
+      validators: validateOnBlurAndSubmit(email),
       control: "email",
       maxLength: 254,
     },
@@ -117,7 +125,7 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "phone",
       label: "Phone number",
-      schema: phone,
+      validators: phoneValidators,
       control: "tel",
       maxLength: 16,
     },
@@ -126,7 +134,7 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "phone",
       label: "Phone number",
-      schema: phone,
+      validators: phoneValidators,
       control: "tel",
       maxLength: 16,
     },
@@ -141,7 +149,7 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "ssid",
       label: "Network name (SSID)",
-      schema: text,
+      validators: textValidators,
       maxLength: 128,
     },
     {
@@ -155,20 +163,22 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "contactName",
       label: "Full name",
-      schema: z.string().trim().min(1, "Enter a name."),
+      validators: validateOnBlurAndSubmit(
+        z.string().trim().min(1, "Enter a name."),
+      ),
       maxLength: 120,
     },
     {
       name: "contactPhone",
       label: "Phone number (optional)",
-      schema: optionalPhone,
+      validators: validateOnBlurAndSubmit(optionalPhone),
       control: "tel",
       maxLength: 16,
     },
     {
       name: "contactEmail",
       label: "Email address (optional)",
-      schema: optionalEmail,
+      validators: validateOnBlurAndSubmit(optionalEmail),
       control: "email",
       maxLength: 254,
     },

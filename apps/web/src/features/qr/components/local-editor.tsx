@@ -84,11 +84,11 @@ export function LocalEditor() {
               }}
             >
               {fieldsByKind[kind].map(
-                ({ name, label, control, schema, maxLength }) => (
+                ({ name, label, control, validators, maxLength }) => (
                   <form.Field
                     key={`${kind}-${name}`}
                     name={name}
-                    validators={{ onBlur: schema, onSubmit: schema }}
+                    validators={validators}
                   >
                     {(field) => {
                       const inputId = `${id}-${name}`
