@@ -16,14 +16,17 @@ import {
   Scripts,
   useRouter,
 } from "@tanstack/react-router"
+import { QrCodeIcon } from "lucide-react"
 
 import { AnalyticsPreference } from "@/components/analytics-preference"
 import { Button } from "@/components/ui/button"
 import { Container } from "@/components/ui/container"
 import { Heading } from "@/components/ui/heading"
+import { HStack } from "@/components/ui/hstack"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
 import { ToastProvider } from "@/components/ui/toast"
+import { editorStyles } from "@/features/qr/components/editor-layout"
 import { canonicalHome } from "@/lib/metadata"
 import { rootStyles, tokens } from "@/styles/tokens.stylex"
 
@@ -79,7 +82,7 @@ export function RootDocument({ children }: { children: ReactNode }) {
   const nonce = useRouter().options.ssr?.nonce
 
   return (
-    <html lang="en" {...stylex.props(rootStyles.html)}>
+    <html lang="en" data-type="software" {...stylex.props(rootStyles.html)}>
       <head>
         <HeadContent />
       </head>
@@ -88,11 +91,19 @@ export function RootDocument({ children }: { children: ReactNode }) {
           <a href="#page-content" {...stylex.props(styles.skipLink)}>
             Skip to content
           </a>
+          <header className="qr-shell-header">
+            <Container xstyle={editorStyles.shell} className="wrap">
+              <HStack className="qr-wordmark">
+                <QrCodeIcon aria-hidden="true" size={20} />
+                Yopem QR
+              </HStack>
+            </Container>
+          </header>
           <main id="page-content" tabIndex={-1}>
             {children}
           </main>
-          <footer>
-            <Container>
+          <footer className="qr-shell-footer">
+            <Container xstyle={editorStyles.shell} className="wrap">
               <AnalyticsPreference />
               <div id="pwa-update" hidden>
                 <output>An app update is available.</output>

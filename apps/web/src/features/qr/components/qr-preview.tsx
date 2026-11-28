@@ -1,6 +1,8 @@
 import * as stylex from "@stylexjs/stylex"
+import { ScanIcon } from "lucide-react"
 import { useId, useRef, useState } from "react"
 
+import { Box } from "@/components/ui/box"
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
 import { Field, FieldLabel } from "@/components/ui/field"
@@ -22,7 +24,7 @@ const styles = stylex.create({
   image: {
     display: "block",
     width: "100%",
-    maxWidth: "19rem",
+    maxWidth: "13.5rem",
     marginInline: "auto",
     height: "auto",
   },
@@ -71,10 +73,10 @@ export function QrPreview({
     <Card render={<section />} aria-labelledby={`${id}-preview`}>
       <CardPanel>
         <Stack>
-          <Heading id={`${id}-preview`}>Preview and export</Heading>
-          <Card>
-            <CardPanel>
-              {artwork ? (
+          <Heading id={`${id}-preview`}>QR preview</Heading>
+          <Box className="qr-preview-stage" data-visual="">
+            {artwork ? (
+              <Box className="qr-preview-art">
                 <svg
                   ref={svgRef}
                   xmlns="http://www.w3.org/2000/svg"
@@ -102,15 +104,16 @@ export function QrPreview({
                     </text>
                   )}
                 </svg>
-              ) : (
-                <output>
-                  {payload
-                    ? "This content does not fit in a QR code. Use less text."
-                    : emptyText}
-                </output>
-              )}
-            </CardPanel>
-          </Card>
+              </Box>
+            ) : (
+              <output className="qr-preview-empty">
+                <ScanIcon aria-hidden="true" size={52} strokeWidth={1.25} />
+                {payload
+                  ? "This content does not fit in a QR code. Use less text."
+                  : emptyText}
+              </output>
+            )}
+          </Box>
           <HStack>
             <Field xstyle={editorStyles.field}>
               <FieldLabel htmlFor={`${id}-dark`}>Dark color</FieldLabel>

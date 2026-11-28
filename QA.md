@@ -475,3 +475,34 @@ deployment and payment behavior are outside the editor change.
 Coverage: offline spec and type drift QR-CONTRACT-01 and QR-API-06; same-origin
 transport QR-CONTRACT-02 and QR-API-04; CRUD QR-EDITOR-04; error recovery
 QR-EDITOR-05. No changes to sessions, routes, or deployment configuration.
+
+## QR workspace design
+
+- [ ] QR-DESIGN-01 (P1, pending): Responsive local preview and export.
+  - Purpose: Check the workspace, empty and generated previews, and export
+    controls at their new layout boundaries.
+  - Prerequisites: Local web app at `http://127.0.0.1:13002/` (or its verified
+    existing development origin); browser downloads enabled. No account needed.
+  - Inputs: `https://example.org/qr-workspace`; SVG and PNG exports.
+  - Steps: (1) Open `/` at 1440, 1024, 820, 768, 390, and 320 CSS pixels.
+    (2) At desktop and phone widths, enter the URL and select Generate QR.
+    (3) Download both formats. (4) At 390 pixels, switch to Dynamic codes and
+    back using the keyboard. Reload `/?mode=dynamic` without signing in.
+  - Expected: No horizontal scroll or clipped controls. The local and dynamic
+    panels stack in reading order on a phone. Only a generated code enables
+    downloads; both files contain the displayed code. Local input remains after
+    a mode switch. The direct dynamic URL shows sign-in when no session exists.
+  - Evidence: Save screenshots, gate stdout, and observed interaction results
+    in `docs/qa/qr-redesign/`. Note the tested origin and revision.
+  - Cleanup: Remove browser downloads and close only the QA tab.
+  - Partial result (2026-11-28, web development server on port 13002): Reviewed
+    first-screen captures at all six widths. The layout checker found no
+    horizontal overflow. Generated a QR at phone width and resized to desktop.
+    Saved both downloads and verified the SVG view box and PNG dimensions.
+    Keyboard mode changes preserved the input and generated QR. The new API
+    port was not listening, so the dynamic sign-in check is still pending.
+    The design gate reported `GATE: OPEN 23 (rounds used up)`. Its full output,
+    layout report, and screenshots are in `docs/qa/qr-redesign/`.
+
+Coverage: workspace layout and local preview, QR-DESIGN-01; authenticated QR
+creation and management, QR-EDITOR-04/05. No API or persistence change.

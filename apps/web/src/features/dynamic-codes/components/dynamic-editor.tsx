@@ -5,6 +5,7 @@ import { useId, useRef, useState } from "react"
 
 import type { CodeDetails, DynamicCode } from "@/features/dynamic-codes/schema"
 
+import { Box } from "@/components/ui/box"
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
 import { Field, FieldLabel } from "@/components/ui/field"
@@ -132,7 +133,7 @@ export function DynamicEditor() {
   }
 
   return (
-    <Stack>
+    <Box xstyle={editorStyles.workspace}>
       <Card render={<section />} aria-labelledby={`${id}-list`}>
         <CardPanel>
           <Stack>
@@ -245,6 +246,6 @@ export function DynamicEditor() {
           emptyText="Create a dynamic code or select one to preview its scan URL."
         />
       </Stack>
-    </Stack>
+    </Box>
   )
 }

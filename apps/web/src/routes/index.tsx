@@ -1,16 +1,15 @@
 import { publicConfig } from "@qr/env/client"
 import * as stylex from "@stylexjs/stylex"
 import { createFileRoute } from "@tanstack/react-router"
-import { QrCodeIcon } from "lucide-react"
 import { z } from "zod"
 
-import { CardHeader } from "@/components/ui/card"
+import { Box } from "@/components/ui/box"
 import { Container } from "@/components/ui/container"
 import { Heading } from "@/components/ui/heading"
-import { HStack } from "@/components/ui/hstack"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs"
 import { Text } from "@/components/ui/text"
 import { DynamicEditor } from "@/features/dynamic-codes/components/dynamic-editor"
+import { editorStyles } from "@/features/qr/components/editor-layout"
 import { LocalEditor } from "@/features/qr/components/local-editor"
 
 const editorSearch = z.object({
@@ -18,8 +17,10 @@ const editorSearch = z.object({
 })
 
 const styles = stylex.create({
-  shell: { inlineSize: "min(100%, 48rem)", marginBlock: "2rem" },
-  panel: { marginBlockStart: "1.25rem" },
+  heading: {
+    marginBlockEnd: "1.25rem",
+  },
+  panel: { marginBlockStart: "1rem" },
 })
 
 export const Route = createFileRoute("/")({
@@ -40,6 +41,8 @@ export const Route = createFileRoute("/")({
       meta: [
         { title },
         { name: "description", content: description },
+        { name: "page-type", content: "software" },
+        { name: "site-kind", content: "software" },
         {
           name: "robots",
           content: canonical ? "index, follow" : "noindex, nofollow",
@@ -63,37 +66,38 @@ export function QrStudio() {
   const navigate = Route.useNavigate()
 
   return (
-    <Container xstyle={styles.shell}>
-      <CardHeader render={<header />}>
-        <HStack>
-          <QrCodeIcon aria-hidden="true" size={18} />
-          <Text>Yopem QR</Text>
-        </HStack>
-        <Heading render={<h1>QR Studio</h1>} />
-        <Text>
-          Make a QR code that works offline, or save one whose destination you
-          can change after printing.
-        </Text>
-      </CardHeader>
-      <Tabs
-        value={mode ?? "local"}
-        onValueChange={(value) => {
-          void navigate({
-            search: { mode: value === "dynamic" ? "dynamic" : undefined },
-          })
-        }}
-      >
-        <TabsList aria-label="QR editor mode">
-          <TabsTab value="local">Local code</TabsTab>
-          <TabsTab value="dynamic">Dynamic codes</TabsTab>
-        </TabsList>
-        <TabsPanel value="local" keepMounted xstyle={styles.panel}>
-          <LocalEditor />
-        </TabsPanel>
-        <TabsPanel value="dynamic" xstyle={styles.panel}>
-          <DynamicEditor />
-        </TabsPanel>
-      </Tabs>
-    </Container>
+    <Box
+      render={<section aria-labelledby="qr-title" />}
+      data-enter=""
+      className="qr-workspace"
+    >
+      <Container xstyle={editorStyles.shell} className="wrap">
+        <Box render={<header />} xstyle={styles.heading}>
+          <Heading id="qr-title" render={<h1>Create a QR code</h1>} />
+          <Text>
+            Make a QR code on this device and export it as SVG or PNG.
+          </Text>
+        </Box>
+        <Tabs
+          value={mode ?? "local"}
+          onValueChange={(value) => {
+            void navigate({
+              search: { mode: value === "dynamic" ? "dynamic" : undefined },
+            })
+          }}
+        >
+          <TabsList aria-label="QR editor mode">
+            <TabsTab value="local">Local code</TabsTab>
+            <TabsTab value="dynamic">Dynamic codes</TabsTab>
+          </TabsList>
+          <TabsPanel value="local" keepMounted xstyle={styles.panel}>
+            <LocalEditor />
+          </TabsPanel>
+          <TabsPanel value="dynamic" xstyle={styles.panel}>
+            <DynamicEditor />
+          </TabsPanel>
+        </Tabs>
+      </Container>
+    </Box>
   )
 }

@@ -6,6 +6,7 @@ import { useId, useRef, useState } from "react"
 
 import type { PayloadKind } from "@/features/qr/payloads"
 
+import { Box } from "@/components/ui/box"
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -75,7 +76,7 @@ export function LocalEditor() {
   }
 
   return (
-    <Stack>
+    <Box xstyle={editorStyles.workspace}>
       <Card render={<section />} aria-labelledby={`${id}-title`}>
         <CardPanel>
           <Stack>
@@ -169,6 +170,6 @@ export function LocalEditor() {
         payload={payload}
         emptyText="Generate a QR code to see it here."
       />
-    </Stack>
+    </Box>
   )
 }
