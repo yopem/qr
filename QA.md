@@ -644,3 +644,73 @@ under `docs/qa/long-text/`. See `docs/qr-long-text.md` for replay instructions.
 Coverage: Website Input and local validation QR-LONG-01; Text and SMS
 Textarea, field length and QR capacity QR-LONG-02. Dynamic writes and QR image
 contents remain covered by QR-EDITOR-01/02/04.
+
+## Private QR dashboard
+
+Use the shared setup and isolated accounts A and B at `http://localhost:13002`.
+Run from the repository root. Use the existing same-origin frontend, Axum,
+PostgreSQL, and OpenAuth setup. Use separate browser profiles with no saved
+codes. Run cases in order: P0, P1, then P2. Save artifacts only in the ignored
+`docs/qa/dashboard/` directory. The release scope is browser access, owner data,
+and existing QR actions. No new API, schema, payment, migration, or PWA cache
+policy is in scope.
+
+- [ ] QA-DASH-01 P0 — Private route guard. Start signed out in A. (1) Open
+      `/dashboard` directly. (2) Reload and use Back/Forward. Expect `/login`
+      after `GET /api/codes` returns `401`. No list, totals, or edit controls
+      appear before the redirect or in the dashboard HTML. Save the sanitized
+      route and status sequence in `guard.txt`. No records to remove. Status:
+      pending.
+- [ ] QA-DASH-02 P0 — Owner isolation. In A, create `QA dash private` for
+      `https://example.com/private` at `/dashboard`. In B, open `/dashboard`
+      after sign-in. Expect zero saved codes and scans, no A name or URL in the
+      UI or API list, and no A record change. Save both account views with only
+      the synthetic test data in `owners.txt`. Delete the record in A. Status:
+      pending.
+- [ ] QA-DASH-03 P0 — Sign-out and expiry. In A, create `QA dash session` for
+      `https://example.com/session`. Click **Sign out** on `/dashboard`. Expect
+      `POST /auth/logout` to return `204`, then `/login`. Use Back and open
+      `/dashboard` again; expect no private data. Sign in, open two dashboard
+      tabs, sign out in one, then choose **Refresh codes** in the other if it
+      has not redirected on focus. Expect `401` to return the second tab to
+      `/login` without leaving QR data visible. Save the status and route
+      sequence, with no cookie values, in `sign-out.txt`. Sign in to delete the
+      record; sign out again. Status: pending.
+- [ ] QA-DASH-04 P1 — Manage codes and totals. In empty A, open `/dashboard`.
+      Expect zero totals and a **New code** action. Create `QA dash one` for
+      `https://example.com/first` and `QA dash two` for
+      `https://example.com/two`. Use **Preview** and **Copy scan URL** for the
+      first code; keep its URL. Open the first scan URL twice and the second
+      once. Choose **Refresh codes**. Expect totals of 2 saved codes and 3
+      scans, with row counts 2 and 1. Edit the first destination to
+      `https://example.com/next` and open its unchanged scan URL. Expect the new
+      destination. Choose **Delete** then **Cancel** for the first record;
+      expect no change. Confirm deletion and expect 1 code and 1 scan. Reload to
+      confirm. Save totals, the redirect results, and the final list in
+      `actions.txt`. Delete the second record. Status: pending.
+- [ ] QA-DASH-05 P1 — Loading, failure, and recovery. Start in signed-in A with
+      no records. Use the browser network tools to delay `GET /api/codes` on
+      direct dashboard entry. Expect “Checking your session…” while the request
+      is pending, with no counts or management UI. Block the request and reload.
+      Expect a retry action, no zero totals, and no redirect to `/login`.
+      Unblock and select **Retry**. Expect the empty list and zero totals. Block
+      `POST /auth/logout` and choose **Sign out**. Expect a visible error and a
+      retryable action, not a success redirect. Save `recovery.txt` with the
+      status text and request outcomes. Restore the network settings and sign
+      out. Status: pending.
+- [ ] QA-DASH-06 P2 — Keyboard, narrow layout, and editor regression. In A, use
+      the keyboard on `/dashboard` at 1440px and 320px. Create `QA dash layout`
+      for `https://example.com/qr?label=averylongdestinationvalue`. Check
+      visible focus on the create form and return to **New code** after save.
+      Tab to **Preview**, activate it, and check focus on the preview heading.
+      Export a QR image for the displayed scan URL. Expect no horizontal
+      overflow, clipped controls, or inaccessible action names. Open
+      `/?mode=dynamic` and check the legacy link still shows the same record and
+      actions. Open `/` and check the local editor needs no session. Save
+      `layout-wide.png`, `layout-narrow.png`, and the focus sequence in
+      `keyboard.txt`. Delete the code and exports. Status: pending.
+
+Coverage: private route and session lifecycle (QA-DASH-01, QA-DASH-03), server
+owner scope (QA-DASH-02), real data and reuse of CRUD/scan behavior
+(QA-DASH-04), loading and errors (QA-DASH-05), and responsive and accessible
+management plus the existing editor (QA-DASH-06).

@@ -14,7 +14,7 @@ type BrowserOperation<Operation> = Operation extends {
   : Operation
 
 type BrowserPaths = {
-  [Path in "/api/codes" | "/api/codes/{id}"]: {
+  [Path in "/api/codes" | "/api/codes/{id}" | "/auth/logout"]: {
     [Method in keyof paths[Path]]: BrowserOperation<paths[Path][Method]>
   }
 }

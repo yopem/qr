@@ -2,21 +2,66 @@ import * as stylex from "@stylexjs/stylex"
 
 import type { DynamicCode } from "@/features/dynamic-codes/schema"
 
+import { Box } from "@/components/ui/box"
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
 import { Heading } from "@/components/ui/heading"
-import { HStack } from "@/components/ui/hstack"
+import { Separator } from "@/components/ui/separator"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
+import { Wrap } from "@/components/ui/wrap"
 import { codesErrorMessage } from "@/features/dynamic-codes/queries"
 import { editorStyles } from "@/features/qr/components/editor-layout"
 
 const styles = stylex.create({
+  summaryCard: { inlineSize: "calc((100% - 0.5rem) / 2)", margin: 0 },
+  metric: {
+    fontSize: "1.75rem",
+    fontVariantNumeric: "tabular-nums",
+    letterSpacing: "-0.035em",
+    lineHeight: 1.2,
+    overflowWrap: "anywhere",
+  },
+  metricValue: { margin: "0.5rem 0 0" },
   list: { margin: 0 },
-  item: { marginBlockEnd: "0.75rem" },
+  row: { marginBlockEnd: "1rem" },
+  rowActions: { marginInlineStart: "auto" },
 })
 
-const scanCount = new Intl.NumberFormat("en")
+const count = new Intl.NumberFormat("en")
+
+export function CodeSummary({ codes }: { codes: DynamicCode[] }) {
+  const scans = codes.reduce((sum, code) => sum + BigInt(code.scans), 0n)
+
+  return (
+    <Wrap>
+      <Card render={<dl />} xstyle={styles.summaryCard}>
+        <CardPanel>
+          <Box render={<dt />}>
+            <Text>Saved codes</Text>
+          </Box>
+          <Box render={<dd />} xstyle={styles.metricValue}>
+            <strong {...stylex.props(styles.metric)}>
+              {count.format(codes.length)}
+            </strong>
+          </Box>
+        </CardPanel>
+      </Card>
+      <Card render={<dl />} xstyle={styles.summaryCard}>
+        <CardPanel>
+          <Box render={<dt />}>
+            <Text>Total scans</Text>
+          </Box>
+          <Box render={<dd />} xstyle={styles.metricValue}>
+            <strong {...stylex.props(styles.metric)}>
+              {count.format(scans)}
+            </strong>
+          </Box>
+        </CardPanel>
+      </Card>
+    </Wrap>
+  )
+}
 
 export function CodeListStatus({
   loading,
@@ -31,7 +76,7 @@ export function CodeListStatus({
 }) {
   return (
     <>
-      <output>{loading ? "Loading codes…" : notice}</output>
+      <output>{notice || (loading ? "Loading codes…" : "")}</output>
       {error && (
         <Text role="alert">
           {codesErrorMessage(
@@ -40,7 +85,12 @@ export function CodeListStatus({
           )}
         </Text>
       )}
-      {empty && <Text>No dynamic codes yet.</Text>}
+      {empty && (
+        <Text>
+          No dynamic codes yet. Choose New code to save a QR code with an
+          editable destination.
+        </Text>
+      )}
     </>
   )
 }
@@ -64,19 +114,27 @@ export function CodeList({
   return (
     <Card bordered={false} render={<ul />} xstyle={styles.list}>
       {codes.map((code) => (
-        <Card key={code.id} render={<li />} xstyle={styles.item}>
-          <CardPanel>
-            <Stack>
-              <Heading
-                render={<h3>{code.name}</h3>}
-                xstyle={editorStyles.wrapping}
-              />
-              <Text xstyle={editorStyles.wrapping}>{code.url}</Text>
-              <Text>
-                {scanCount.format(code.scans)}{" "}
-                {code.scans === 1 ? "scan" : "scans"}
-              </Text>
-              <HStack>
+        <Card
+          key={code.id}
+          bordered={false}
+          render={<li />}
+          xstyle={styles.row}
+        >
+          <Stack>
+            <Separator />
+            <Wrap>
+              <Stack>
+                <Heading
+                  render={<h3>{code.name}</h3>}
+                  xstyle={editorStyles.wrapping}
+                />
+                <Text xstyle={editorStyles.wrapping}>{code.url}</Text>
+                <Text>
+                  {count.format(code.scans)}{" "}
+                  {code.scans === 1 ? "scan" : "scans"}
+                </Text>
+              </Stack>
+              <Wrap xstyle={styles.rowActions}>
                 <Button
                   size="sm"
                   variant="outline"
@@ -86,8 +144,6 @@ export function CodeList({
                 >
                   Preview
                 </Button>
-              </HStack>
-              <HStack>
                 <Button
                   size="sm"
                   variant="outline"
@@ -101,7 +157,7 @@ export function CodeList({
                 </Button>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   disabled={actionsDisabled}
                   aria-label={`Delete ${code.name}`}
                   onClick={(event) =>
@@ -113,9 +169,9 @@ export function CodeList({
                 >
                   Delete
                 </Button>
-              </HStack>
-            </Stack>
-          </CardPanel>
+              </Wrap>
+            </Wrap>
+          </Stack>
         </Card>
       ))}
     </Card>
