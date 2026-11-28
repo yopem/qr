@@ -30,10 +30,16 @@ export function LocalEditor() {
 
   const form = useForm({
     defaultValues: localFields,
-    onSubmitInvalid: () => {
+    onSubmitInvalid: ({ formApi }) => {
+      const invalidField = fieldsByKind[kind].find(
+        ({ name }) => formApi.getFieldMeta(name)?.errors.length,
+      )
+
+      if (!invalidField) return
+
       requestAnimationFrame(() =>
         formRef.current
-          ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+          ?.querySelector<HTMLElement>(`[id="${id}-${invalidField.name}"]`)
           ?.focus(),
       )
     },
