@@ -371,7 +371,10 @@ editor change.
 
 ### Generated QR contract
 
-- [ ] **QR-CONTRACT-01 (P1): Offline generation and drift.** Status: pending.
+- [x] **QR-CONTRACT-01 (P1): Offline generation and drift.** Passed on
+  `07e8338` in a disposable local checkout with frozen dependencies. The clean
+  check passed. The drift check exited 1 and kept the edit. Regeneration
+  restored the exact file. Evidence: `docs/qa/qr-contract/01-drift.txt`.
   - Purpose: check that the committed browser declaration matches the Rust
     contract and that drift fails without rewriting the file.
   - Prerequisites: disposable checkout, frozen Bun dependencies, pinned Bun and
