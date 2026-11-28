@@ -19,6 +19,9 @@ ignorePatterns = [
   "**/.env.production.local",
   "**/coverage",
   "**/.turbo",
+  "**/.output",
+  "**/.tanstack",
+  "**/routeTree.gen.ts",
   "**/.vercel",
   "**/.next/",
   "**/out/",
@@ -46,22 +49,11 @@ ignorePatterns = [
 newlinesBetween = true
 groups = [
   "type-import",
-  [
-    "value-builtin",
-    "value-external",
-  ],
+  ["value-builtin", "value-external"],
   "type-internal",
   "value-internal",
-  [
-    "type-parent",
-    "type-sibling",
-    "type-index",
-  ],
-  [
-    "value-parent",
-    "value-sibling",
-    "value-index",
-  ],
+  ["type-parent", "type-sibling", "type-index"],
+  ["value-parent", "value-sibling", "value-index"],
   "unknown",
 ]
 
@@ -96,6 +88,9 @@ ignorePatterns = [
   "**/.env.production.local",
   "**/coverage",
   "**/.turbo",
+  "**/.output",
+  "**/.tanstack",
+  "**/routeTree.gen.ts",
   "**/.vercel",
   "**/.next/",
   "**/out/",
@@ -828,25 +823,7 @@ ignorePatterns = [
 "require-yield" = "error"
 "no-restricted-imports" = [
   "error",
-  { "paths" = [
-    { "name" = "react", "importNames" = [
-      "useEffect",
-      "useCallback",
-      "useMemo",
-    ], "message" = "Use derived values, event handlers, framework APIs, and React Compiler." },
-  ], "patterns" = [
-    { "group" = [
-      "../**",
-      "**/../**",
-    ], "message" = "Use canonical imports instead of parent-relative paths." },
-    { "group" = [
-      "@pomodoro/server",
-      "@pomodoro/server/**",
-      "@server",
-      "@server/**",
-      "**/apps/server/**",
-    ], "message" = "Keep Rust server code out of frontend imports." },
-  ] },
+  { "paths" = [{ "name" = "react", "importNames" = ["useEffect", "useCallback", "useMemo"], "message" = "Use derived values, event handlers, framework APIs, and React Compiler." }], "patterns" = [{ "group" = ["../**", "**/../**"], "message" = "Use canonical imports instead of parent-relative paths." }, { "group" = ["@qr/server", "@qr/server/**", "@server", "@server/**", "**/apps/server/**"], "message" = "Keep Rust server code out of frontend imports." }] },
 ]
 "stylistic/require-readable-spacing" = "error"
 "typescript/adjacent-overload-signatures" = "error"
@@ -924,3 +901,35 @@ ignorePatterns = [
 [[lint.overrides]]
 files = ["**/env.ts", "**/env/**"]
 rules = { "quality/no-environment-access" = "off" }
+
+[[lint.overrides]]
+files = ["apps/web/src/components/ui/**/*.{ts,tsx,js,jsx}"]
+rules = { "yopem-ui/enforce-styling-methods" = "off", "yopem-ui/no-restyle" = "off", "yopem-ui/prefer-layout-primitives" = "off", "yopem-ui/static-stylex" = "off", "yopem-ui/no-raw-stylex-colors" = "off" }
+
+[[lint.overrides]]
+files = ["apps/web/src/routes/__root.tsx"]
+rules = { "yopem-ui/prefer-layout-primitives" = "off" }
+
+[[lint.overrides]]
+files = ["apps/web/src/**/*.{ts,tsx,js,jsx}"]
+[lint.overrides.rules]
+"no-restricted-imports" = [
+  "error",
+  { "paths" = [{ "name" = "react", "importNames" = ["useEffect", "useCallback", "useMemo"], "message" = "Use derived values, event handlers, framework APIs, and React Compiler." }], "patterns" = [{ "group" = ["../**", "**/../**"], "message" = "Use canonical imports instead of parent-relative paths." }, { "group" = ["@qr/server", "@qr/server/**", "@server", "@server/**", "**/apps/server/**"], "message" = "Keep Rust server code out of frontend imports." }, { "group" = ["node:*", "node:*/**", "bun", "bun:*", "bun:*/**", "assert", "assert/**", "async_hooks", "buffer", "child_process", "cluster", "console", "constants", "crypto", "dgram", "diagnostics_channel", "dns", "dns/**", "domain", "events", "fs", "fs/**", "http", "http2", "https", "module", "net", "os", "path", "path/**", "perf_hooks", "process", "punycode", "querystring", "readline", "readline/**", "repl", "sqlite", "stream", "stream/**", "string_decoder", "sys", "timers", "timers/**", "tls", "trace_events", "tty", "url", "util", "util/**", "v8", "vm", "wasi", "worker_threads", "zlib", "@/server", "@/server.*", "@/server/**", "**/server", "**/server.*", "**/server/**", "@server", "@server/**", "@qr/server", "@qr/server/**", "**/*.server", "**/*.server.*"], "message" = "Keep server code out of browser code." }] },
+]
+"no-restricted-globals" = [
+  "error",
+  "Bun",
+  "process",
+  "Buffer",
+  "require",
+  "__dirname",
+  "__filename",
+]
+"no-restricted-properties" = [
+  "error",
+  { "object" = "globalThis", "property" = "Bun" },
+  { "object" = "globalThis", "property" = "process" },
+  { "object" = "globalThis", "property" = "Buffer" },
+  { "object" = "globalThis", "property" = "require" },
+]

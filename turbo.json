@@ -1,0 +1,18 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["bunfig.toml", "tsconfig.json"],
+  "globalPassThroughEnv": ["PUBLIC_*", "NODE_ENV"],
+  "tasks": {
+    "dev": { "cache": false, "persistent": true },
+    "build": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [".output/**"]
+    },
+    "lint": { "cache": false },
+    "lint:fix": { "cache": false },
+    "format:check": { "cache": false },
+    "format:write": { "cache": false },
+    "typecheck": { "cache": false }
+  }
+}
