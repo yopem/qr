@@ -9,6 +9,7 @@ tabWidth = 2
 trailingComma = "all"
 sortPackageJson = true
 ignorePatterns = [
+  "**/LICENSE.md",
   "**/node_modules",
   "**/.pnp",
   "**/.pnp.js",
