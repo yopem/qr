@@ -70,8 +70,8 @@ export function QrStudio() {
             className="qr-studio-title"
           />
           <Text className="qr-studio-description">
-            Create QR codes for 7 content types, including links, Wi-Fi, and
-            contacts. Download as SVG or PNG.
+            Make QR codes for 7 content types, including links, Wi-Fi, and
+            contacts.
           </Text>
         </Box>
         <LocalEditor />

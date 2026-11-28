@@ -174,14 +174,13 @@
   }
 
   .qr-studio {
-    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
-    background: linear-gradient(var(--background) 32%, var(--muted));
+    padding-block: clamp(1.5rem, 3.5vw, 2.5rem) clamp(2rem, 4vw, 3rem);
   }
 
   .qr-studio-intro {
     display: grid;
     gap: 0.5rem;
-    margin-block-end: clamp(1.25rem, 3vw, 2rem);
+    margin-block-end: clamp(1rem, 2.5vw, 1.75rem);
   }
 
   .qr-shell-footer {
@@ -287,7 +286,30 @@
   min-block-size: 2.75rem;
 }
 
-.qr-studio :is([data-slot="input"], [data-slot="textarea"]):focus-visible {
+.qr-studio {
+  --studio-control-edge: color-mix(
+    in oklab,
+    var(--foreground) 55%,
+    var(--background)
+  );
+}
+
+.qr-studio
+  :is([data-slot="input-control"], [data-slot="textarea-control"]):not(
+    :has(:focus-visible, [aria-invalid="true"])
+  ),
+.qr-studio [data-slot="select-trigger"]:not(:focus-visible) {
+  border-color: var(--studio-control-edge);
+}
+
+.qr-studio
+  :is(
+    [data-slot="button"],
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"],
+    .qr-preview-heading .qr-studio-pane-title
+  ):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -373,10 +395,10 @@
   --studio-night: #0a0d14;
   --studio-surface: #131824;
   --studio-blue: #5ab9fc;
-  min-block-size: clamp(14rem, 29vw, 23rem);
+  min-block-size: clamp(14rem, 25vw, 20rem);
   border-color: var(--studio-surface);
   border-radius: var(--radius-md);
-  padding: 1.5rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
   background:
     radial-gradient(
       ellipse at 50% 30%,
@@ -405,7 +427,7 @@
 }
 
 .qr-studio .qr-preview-art svg {
-  inline-size: clamp(10rem, 22vw, 15rem);
+  inline-size: clamp(10rem, 22vw, 14rem);
   max-inline-size: 100%;
 }
 
@@ -434,14 +456,11 @@
   }
 }
 
-@media (min-width: 75rem) {
-  .qr-studio {
-    min-block-size: calc(100svh - 4.5rem - 1px);
-    padding-block-end: 1.25rem;
-  }
-}
-
 @media (max-width: 47.999rem) {
+  .qr-studio .qr-preview-heading .qr-studio-pane-title {
+    scroll-margin-block: 1rem 16rem;
+  }
+
   .qr-studio-frame > .qr-studio-input {
     border-block-end: 1px solid var(--border);
     border-end-start-radius: 0;
