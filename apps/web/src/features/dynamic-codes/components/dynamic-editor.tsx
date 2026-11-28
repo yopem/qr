@@ -1,3 +1,5 @@
+import type { FocusEvent } from "react"
+
 import * as stylex from "@stylexjs/stylex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useId, useRef, useState } from "react"
@@ -11,8 +13,8 @@ import { HStack } from "@/components/ui/hstack"
 import { Input } from "@/components/ui/input"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
+import { useCodePreview } from "@/features/dynamic-codes/hooks/use-code-preview"
 import {
-  codesErrorMessage,
   CodesRequestError,
   deleteDynamicCode,
   dynamicCodesQuery,
@@ -21,10 +23,14 @@ import {
 import { editorStyles } from "@/features/qr/components/editor-layout"
 import { QrPreview } from "@/features/qr/components/qr-preview"
 
-import { CodeForm } from "./code-form"
-import { CodeList } from "./code-list"
+import type { CodeAction } from "./code-action-panel"
 
-type CodeAction = { kind: "create" } | { kind: "edit" | "delete"; id: string }
+import { CodeActionPanel } from "./code-action-panel"
+import { CodeList, CodeListStatus } from "./code-list"
+
+function selectScanUrl(event: FocusEvent<HTMLInputElement>) {
+  event.currentTarget.select()
+}
 
 export function DynamicEditor() {
   const id = useId()
@@ -38,12 +44,7 @@ export function DynamicEditor() {
   const trigger = useRef<HTMLButtonElement>(null)
   const [action, setAction] = useState<CodeAction | null>(null)
 
-  const [preview, setPreview] = useState<{ id: string; url: string } | null>(
-    null,
-  )
-
   const [notice, setNotice] = useState("")
-  const [copyNotice, setCopyNotice] = useState("")
   const mutationError = save.error ?? remove.error
 
   const needsSignIn = [query.error, mutationError].some(
@@ -51,15 +52,15 @@ export function DynamicEditor() {
   )
 
   const codes = needsSignIn ? undefined : query.data
-  const selected = codes?.find((code) => code.id === preview?.id)
+  const preview = useCodePreview(codes)
 
   const target =
     action && action.kind !== "create"
       ? codes?.find((code) => code.id === action.id)
       : undefined
 
-  const scanUrl = selected ? (preview?.url ?? null) : null
   const busy = save.isPending || remove.isPending
+  const deleting = action?.kind === "delete"
 
   function prepare(next: CodeAction, button: HTMLButtonElement) {
     trigger.current = button
@@ -82,34 +83,9 @@ export function DynamicEditor() {
     })
   }
 
-  function select(codeId: string | null) {
-    setPreview(
-      codeId
-        ? {
-            id: codeId,
-            url: new URL(`/r/${codeId}`, window.location.origin).href,
-          }
-        : null,
-    )
-    setCopyNotice("")
-  }
-
   function previewCode(codeId: string) {
-    select(codeId)
+    preview.selectCode(codeId)
     requestAnimationFrame(() => previewHeadingRef.current?.focus())
-  }
-
-  async function copyScanUrl() {
-    if (!scanUrl) return
-
-    try {
-      await navigator.clipboard.writeText(scanUrl)
-      setCopyNotice("Scan URL copied.")
-    } catch {
-      setCopyNotice(
-        "Could not copy automatically. Select and copy the scan URL.",
-      )
-    }
   }
 
   async function submit(details: CodeDetails) {
@@ -126,7 +102,7 @@ export function DynamicEditor() {
 
         return current.map((code) => (code.id === saved.id ? saved : code))
       })
-      select(saved.id)
+      preview.selectCode(saved.id)
       setNotice(
         action.kind === "create"
           ? "Dynamic code created."
@@ -146,7 +122,7 @@ export function DynamicEditor() {
         current?.filter((item) => item.id !== code.id),
       )
 
-      if (preview?.id === code.id) select(null)
+      if (preview.selectedId === code.id) preview.selectCode(null)
       setNotice("Dynamic code deleted.")
       closeAction()
       void queryClient.invalidateQueries(dynamicCodesQuery)
@@ -199,92 +175,27 @@ export function DynamicEditor() {
                     Refresh codes
                   </Button>
                 </HStack>
-                <output>{query.isFetching ? "Loading codes…" : notice}</output>
-                {query.isError && (
-                  <Text role="alert">
-                    {codesErrorMessage(
-                      query.error,
-                      "Could not load codes. Refresh codes to try again.",
-                    )}
-                  </Text>
-                )}
-                {codes?.length === 0 && !action && (
-                  <Text>No dynamic codes yet.</Text>
-                )}
+                <CodeListStatus
+                  loading={query.isFetching}
+                  notice={notice}
+                  error={query.error}
+                  empty={codes?.length === 0 && !action}
+                />
                 <Stack ref={actionArea}>
-                  {(action?.kind === "create" ||
-                    (action?.kind === "edit" && target)) && (
-                    <CodeForm
-                      key={target?.id ?? "new"}
-                      code={target}
-                      error={
-                        save.error
-                          ? codesErrorMessage(
-                              save.error,
-                              "Could not save the code. Check the list before trying again.",
-                            )
-                          : null
-                      }
-                      pending={save.isPending}
-                      onSave={submit}
-                      onCancel={closeAction}
-                    />
-                  )}
-                  {action?.kind === "delete" && target && (
-                    <Card render={<section />} aria-labelledby={`${id}-delete`}>
-                      <CardPanel>
-                        <Stack>
-                          <Heading
-                            render={<h3>Delete dynamic code?</h3>}
-                            id={`${id}-delete`}
-                            tabIndex={-1}
-                            data-qr-form-heading
-                          />
-                          <Text xstyle={editorStyles.wrapping}>
-                            Deleting “{target.name}” stops its scan URL from
-                            working. This cannot be undone.
-                          </Text>
-                          {remove.error && (
-                            <Text role="alert">
-                              {codesErrorMessage(
-                                remove.error,
-                                "Could not delete the code. Check the list before trying again.",
-                              )}
-                            </Text>
-                          )}
-                          <HStack>
-                            <Button
-                              variant="destructive"
-                              disabled={busy}
-                              onClick={() => void confirmDelete(target)}
-                            >
-                              {busy ? "Deleting…" : "Delete code"}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              disabled={busy}
-                              onClick={closeAction}
-                            >
-                              Cancel
-                            </Button>
-                          </HStack>
-                        </Stack>
-                      </CardPanel>
-                    </Card>
-                  )}
-                  {action && action.kind !== "create" && !target && (
-                    <HStack>
-                      <output>This code is no longer in the list.</output>
-                      <Button variant="outline" onClick={closeAction}>
-                        Close
-                      </Button>
-                    </HStack>
-                  )}
+                  <CodeActionPanel
+                    action={action}
+                    target={target}
+                    pending={busy}
+                    error={deleting ? remove.error : save.error}
+                    onSave={submit}
+                    onDelete={confirmDelete}
+                    onCancel={closeAction}
+                  />
                 </Stack>
                 {codes && codes.length > 0 && (
                   <CodeList
                     codes={codes}
-                    selectedId={preview?.id}
+                    selectedId={preview.selectedId}
                     actionsDisabled={action !== null}
                     onPreview={previewCode}
                     onAction={prepare}
@@ -296,7 +207,7 @@ export function DynamicEditor() {
         </CardPanel>
       </Card>
       <Stack>
-        {selected && scanUrl && (
+        {preview.selected && (
           <Card render={<section />} aria-label="Selected dynamic code">
             <CardPanel>
               <Stack>
@@ -305,7 +216,7 @@ export function DynamicEditor() {
                   tabIndex={-1}
                   xstyle={editorStyles.wrapping}
                 >
-                  {selected.name}
+                  {preview.selected.name}
                 </Heading>
                 <label
                   htmlFor={`${id}-scan-url`}
@@ -314,23 +225,26 @@ export function DynamicEditor() {
                   Scan URL
                   <Input
                     id={`${id}-scan-url`}
-                    value={scanUrl}
+                    value={preview.selected.url}
                     readOnly
-                    onFocus={(event) => event.currentTarget.select()}
+                    onFocus={selectScanUrl}
                   />
                 </label>
                 <HStack>
-                  <Button variant="outline" onClick={() => void copyScanUrl()}>
+                  <Button
+                    variant="outline"
+                    onClick={() => void preview.copyScanUrl()}
+                  >
                     Copy scan URL
                   </Button>
                 </HStack>
-                <output>{copyNotice}</output>
+                <output>{preview.copyNotice}</output>
               </Stack>
             </CardPanel>
           </Card>
         )}
         <QrPreview
-          payload={scanUrl}
+          payload={preview.scanUrl}
           emptyText="Create a dynamic code or select one to preview its scan URL."
         />
       </Stack>

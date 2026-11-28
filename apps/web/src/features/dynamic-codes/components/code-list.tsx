@@ -8,6 +8,7 @@ import { Heading } from "@/components/ui/heading"
 import { HStack } from "@/components/ui/hstack"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
+import { codesErrorMessage } from "@/features/dynamic-codes/queries"
 import { editorStyles } from "@/features/qr/components/editor-layout"
 
 const styles = stylex.create({
@@ -16,6 +17,33 @@ const styles = stylex.create({
 })
 
 const scanCount = new Intl.NumberFormat("en")
+
+export function CodeListStatus({
+  loading,
+  notice,
+  error,
+  empty,
+}: {
+  loading: boolean
+  notice: string
+  error: Error | null
+  empty: boolean
+}) {
+  return (
+    <>
+      <output>{loading ? "Loading codes…" : notice}</output>
+      {error && (
+        <Text role="alert">
+          {codesErrorMessage(
+            error,
+            "Could not load codes. Refresh codes to try again.",
+          )}
+        </Text>
+      )}
+      {empty && <Text>No dynamic codes yet.</Text>}
+    </>
+  )
+}
 
 export function CodeList({
   codes,
