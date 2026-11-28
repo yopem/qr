@@ -84,6 +84,7 @@ export function initializeAnalytics() {
   const { gaMeasurementId, umamiScriptUrl, umamiWebsiteId } = publicConfig
 
   const title = "Yopem QR"
+
   const googlePageFields = {
     page_location: `${window.location.origin}/`,
     page_referrer: "",
