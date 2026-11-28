@@ -10,8 +10,9 @@ PostgreSQL. They run as separate processes on one browser origin.
 ## Local development
 
 Use Bun `1.4.6-canary.1+3f3202e42` (`bun --revision`), Rust from
-[`rust-toolchain.toml`](rust-toolchain.toml), and Docker Compose v2 or
-compatible Podman Compose. Run the commands from the repository root.
+[`rust-toolchain.toml`](rust-toolchain.toml), and rootless Podman with
+`podman-compose` or Docker Compose v2. Run the commands from the repository
+root.
 
 ```sh
 bun install --frozen-lockfile
@@ -21,20 +22,41 @@ chmod 600 .env
 
 Set `LOCAL_POSTGRES_PASSWORD` in `.env`. Set `DATABASE_URL` to
 `postgresql://qr:PASSWORD@127.0.0.1:5432/qr` with the same password. URL-encode
-its special characters in `DATABASE_URL`. Set `AUTH_SESSION_KEY` to the Base64
-encoding of 32 random bytes (`openssl rand -base64 32`). Keep the key stable;
-changing it invalidates existing sessions. Do not commit local settings or keys.
-Use shell-safe quoting for values if you source `.env`.
+its special characters in `DATABASE_URL`. If port 5432 is in use, set
+`LOCAL_POSTGRES_PORT` to a free port and use that port in `DATABASE_URL`. Keep
+the existing password for an existing volume. The image uses
+`LOCAL_POSTGRES_PASSWORD` only when it initializes a new database.
+
+Set `AUTH_SESSION_KEY` to the Base64 encoding of 32 random bytes
+(`openssl rand -base64 32`). Keep the key stable; changing it invalidates
+existing sessions. Do not commit local settings or keys. Use shell-safe quoting
+for values if you source `.env`.
 
 Use the existing `https://auth.yopem.com` issuer. Confirm `AUTH_CLIENT_ID` with
 the issuer operator and obtain approval for the exact callback,
 `http://localhost:3000/auth/callback`, before testing sign-in.
 
-Check for existing services before starting replacements. Start the local
-database and run the migration only after confirming the isolated target:
+Check `podman ps -a`, `podman volume ls`, and `ss -ltn` before startup. Do not
+stop another project's database to free a port. With Podman, run these commands
+as your normal user:
 
 ```sh
-docker compose up -d --wait postgres
+podman compose --project-name qr-local up -d --no-recreate postgres
+podman compose --project-name qr-local ps
+podman compose --project-name qr-local exec -T postgres pg_isready -h 127.0.0.1 -U qr -d qr
+```
+
+Wait for `accepting connections` before you continue. The database listens only
+on loopback. To stop it and keep its volume, run
+`podman compose --project-name qr-local stop postgres`. Do not remove the
+volume. If rootless startup fails, check `podman info` and
+`podman compose version` before retrying. Do not switch to `sudo`; root uses
+separate container and volume storage. With Docker Compose v2, use
+`docker compose up -d --wait postgres` and `docker compose stop postgres`.
+
+Run the migration only after confirming the isolated database target:
+
+```sh
 set -a
 . ./.env
 set +a
@@ -45,8 +67,6 @@ cargo run --locked -p qr-server
 In a second terminal, run `bun run dev`. Open `http://localhost:3000`, not the
 Axum listener at `127.0.0.1:4000`. The development proxy sends API requests to
 Axum. Keep the web URL and `PUBLIC_ORIGIN` identical, including host and port.
-The local PostgreSQL port is available only on loopback. `docker compose stop`
-stops the database and keeps its volume.
 
 For local QR generation only, run `bun run dev` without PostgreSQL or Axum.
 Sign-in and saved dynamic codes need both services.
