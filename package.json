@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "turbo run dev --filter=@qr/web",
     "build": "turbo run build --filter=@qr/web",
-    "lint": "bun run --filter @qr/web routes:generate && bun lint --no-script",
+    "lint": "bun run --filter @qr/web routes:generate && bun lint --no-script && bun run --filter @qr/server lint",
     "lint:fix": "bun run --filter @qr/web routes:generate && bun lint --no-script --fix",
     "format:check": "turbo run format:check",
     "format:write": "turbo run format:write",

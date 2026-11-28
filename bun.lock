@@ -14,6 +14,9 @@
         "turbo": "2.11.10",
       },
     },
+    "apps/server": {
+      "name": "@qr/server",
+    },
     "apps/web": {
       "name": "@qr/web",
       "dependencies": {
@@ -474,6 +477,8 @@
     "@qr/api": ["@qr/api@workspace:packages/api"],
 
     "@qr/env": ["@qr/env@workspace:packages/env"],
+
+    "@qr/server": ["@qr/server@workspace:apps/server"],
 
     "@qr/web": ["@qr/web@workspace:apps/web"],
 

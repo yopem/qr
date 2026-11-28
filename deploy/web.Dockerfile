@@ -7,6 +7,7 @@ COPY --from=runtime /usr/local/bin/bun /usr/local/bin/bun
 RUN test "$(bun --revision)" = "1.4.6-canary.1+3f3202e42"
 WORKDIR /app
 COPY package.json bun.lock bunfig.toml tsconfig.json turbo.json ./
+COPY apps/server/package.json ./apps/server/package.json
 COPY apps/web ./apps/web
 COPY packages ./packages
 RUN bun install --frozen-lockfile
