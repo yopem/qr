@@ -820,10 +820,15 @@ of screenshots.
       reaches `https://auth.yopem.com` without submitting credentials. No
       dynamic data appears. **Evidence:** Save paths and visible headings to
       `docs/qa/studio-v2/navigation.txt`. Do not save OAuth query values.
-      **Cleanup:** Close QA tabs. **Status:** Blocked. The built routes and
-      redirects are present, but Vite returned 500 and the running Axum process
-      rejected the Dashboard return path with 400. Restart both shared processes
-      on the current revision before retrying, with approval.
+      **Cleanup:** Close QA tabs. **Status:** Blocked. The guest HTTP check at
+      `http://localhost:13002` returned Nitro 500 for `/`, `/login`,
+      `/dashboard`, and `/?mode=dynamic`. A stale Vite proxy sent `/auth/login`
+      to Axum, which returned JSON 404. The session check (`GET /api/codes`)
+      returned the expected JSON 401. The old Axum process rejected the
+      Dashboard return path with 400. See
+      `docs/qa/studio-v2/dev-origin-http.txt`. Have the process owner restart
+      Vite and replace the TCP bridge with current Axum on port 18002. Repeat
+      the HTTP check before the browser steps.
 - [ ] STUDIO-03 P1 — Update navigation with the session. **Purpose:** Check the
       authenticated header and loss of session. **Setup:** Use an isolated local
       app and the test issuer account. **Inputs:** `/`, `/dashboard` and
