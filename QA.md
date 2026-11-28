@@ -506,3 +506,54 @@ QR-EDITOR-05. No changes to sessions, routes, or deployment configuration.
 
 Coverage: workspace layout and local preview, QR-DESIGN-01; authenticated QR
 creation and management, QR-EDITOR-04/05. No API or persistence change.
+
+## Long local QR content
+
+Use the local web app on a loopback HTTP origin in Chrome. Open `/` signed
+out. No API or account is required. Use only synthetic content. Save evidence
+under `docs/qa/long-text/`. See `docs/qr-long-text.md` for replay instructions.
+
+- [x] **QR-LONG-01 (P1): Single-line Input.** Passed on `31c3bb3` in Chrome
+  158 on Linux at 320 and 390 CSS px, `http://127.0.0.1:13002/`, 2026-11-28.
+  All 28 checks passed. The 5,020-code-unit paste stayed intact. Invalid
+  submit restored focus and blocked export.
+  - Purpose: Check horizontal caret scrolling, paste and URL validation.
+  - Prerequisites: Shared setup above. Select Website. Use widths 320 and 390.
+  - Inputs: `https://example.org/` followed by 900 `a` characters; then the
+    same prefix followed by 5,000 `9` characters.
+  - Steps: (1) Paste the first URL into Website URL. Use End and Home to
+    check caret scrolling. Press End, Left twice, then B. Verify the value.
+    (2) Submit. (3) Replace the value with the second URL. Tab away, then submit.
+    (4) Replace it with the first URL and submit again.
+  - Expected: Input stays one line. Only its internal scroll affects the caret.
+    The page and control do not widen. A valid URL enables downloads. The
+    over-limit URL remains intact and gets a linked error on blur or submit.
+    Invalid submit returns focus to the input and disables download. A corrected
+    URL clears the error and enables download again.
+  - Evidence: Save value comparisons, dimensions, focus, errors and download
+    states in `docs/qa/long-text/input-integrated.json`.
+  - Cleanup: Clear the synthetic clipboard value and close only the QA tab.
+- [x] **QR-LONG-02 (P1): Multiline Textarea.** Passed on `31c3bb3` in Chrome
+  158 on Linux at 320 and 390 CSS px, `http://127.0.0.1:13002/`, 2026-11-28.
+  All 48 checks passed. A long word wrapped without horizontal page scroll.
+  The 5,000-code-unit paste stayed intact and could not export.
+  - Purpose: Check unbroken wrapping, caret edits, length and QR capacity.
+  - Prerequisites: Shared setup above. Select Text. Use widths 320 and 390.
+  - Inputs: 900 `w` characters, 4,096 `9` characters, 5,000 `9` characters,
+    3,000 `w` characters, `Café\n東京`, and three spaces.
+  - Steps: (1) Paste the 900-character word. Press Left twice, then B. Verify
+    the value and submit. (2) Submit each remaining value in order. (3) Select SMS,
+    enter `+12025550123`, and check an empty message and the 5,000-digit paste.
+  - Expected: The word wraps without horizontal page or control overflow.
+    Edits preserve surrounding characters and the caret. The 4,096 digits
+    fit; the 5,000 digits stay intact, fail validation, and cannot export.
+    The 3,000-letter value fails QR capacity, not field validation. Unicode
+    and a newline stay intact. Whitespace-only Text fails as before. SMS
+    permits an empty message and rejects the over-limit message without clipping.
+  - Evidence: Save scroll dimensions, height, value comparisons, errors and
+    download states in `docs/qa/long-text/textarea-integrated.json`.
+  - Cleanup: Clear the synthetic clipboard value and close only the QA tab.
+
+Coverage: Website Input and local validation QR-LONG-01; Text and SMS
+Textarea, field length and QR capacity QR-LONG-02. Dynamic writes and QR image
+contents remain covered by QR-EDITOR-01/02/04.
