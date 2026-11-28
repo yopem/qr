@@ -515,10 +515,10 @@ deployment and payment behavior are outside the editor change.
 
 ### Generated QR contract
 
-- [x] **QR-CONTRACT-01 (P1): Offline generation and drift.** Passed on
-  `07e8338` in a disposable local checkout with frozen dependencies. The clean
-  check passed. The drift check exited 1 and kept the edit. Regeneration
-  restored the exact file. Evidence: `docs/qa/qr-contract/01-drift.txt`.
+- [x] **QR-CONTRACT-01 (P1): Offline generation and drift.** Passed on `07e8338`
+      in a disposable local checkout with frozen dependencies. The clean check
+      passed. The drift check exited 1 and kept the edit. Regeneration restored
+      the exact file. Evidence: `docs/qa/qr-contract/01-drift.txt`.
   - Purpose: check that the committed browser declaration matches the Rust
     contract and that drift fails without rewriting the file.
   - Prerequisites: disposable checkout, frozen Bun dependencies, pinned Bun and
@@ -571,46 +571,46 @@ QR-EDITOR-05. No changes to sessions, routes, or deployment configuration.
   - Prerequisites: Local web app at `http://127.0.0.1:13002/` (or its verified
     existing development origin); browser downloads enabled. No account needed.
   - Inputs: `https://example.org/qr-workspace`; SVG and PNG exports.
-  - Steps: (1) Open `/` at 1440, 1024, 820, 768, 390, and 320 CSS pixels.
-    (2) At desktop and phone widths, enter the URL and select Generate QR.
-    (3) Download both formats. (4) At 390 pixels, switch to Dynamic codes and
-    back using the keyboard. Reload `/?mode=dynamic` without signing in.
+  - Steps: (1) Open `/` at 1440, 1024, 820, 768, 390, and 320 CSS pixels. (2) At
+    desktop and phone widths, enter the URL and select Generate QR. (3) Download
+    both formats. (4) At 390 pixels, switch to Dynamic codes and back using the
+    keyboard. Reload `/?mode=dynamic` without signing in.
   - Expected: No horizontal scroll or clipped controls. The local and dynamic
     panels stack in reading order on a phone. Only a generated code enables
     downloads; both files contain the displayed code. Local input remains after
     a mode switch. The direct dynamic URL shows sign-in when no session exists.
-  - Evidence: Save screenshots, gate stdout, and observed interaction results
-    in `docs/qa/qr-redesign/`. Note the tested origin and revision.
+  - Evidence: Save screenshots, gate stdout, and observed interaction results in
+    `docs/qa/qr-redesign/`. Note the tested origin and revision.
   - Cleanup: Remove browser downloads and close only the QA tab.
   - Partial result (2026-11-28, web development server on port 13002): Reviewed
     first-screen captures at all six widths. The layout checker found no
     horizontal overflow. Generated a QR at phone width and resized to desktop.
     Saved both downloads and verified the SVG view box and PNG dimensions.
-    Keyboard mode changes preserved the input and generated QR. The new API
-    port was not listening, so the dynamic sign-in check is still pending.
-    The design gate reported `GATE: OPEN 23 (rounds used up)`. Its full output,
-    layout report, and screenshots are in `docs/qa/qr-redesign/`.
+    Keyboard mode changes preserved the input and generated QR. The new API port
+    was not listening, so the dynamic sign-in check is still pending. The design
+    gate reported `GATE: OPEN 23 (rounds used up)`. Its full output, layout
+    report, and screenshots are in `docs/qa/qr-redesign/`.
 
 Coverage: workspace layout and local preview, QR-DESIGN-01; authenticated QR
 creation and management, QR-EDITOR-04/05. No API or persistence change.
 
 ## Long local QR content
 
-Use the local web app on a loopback HTTP origin in Chrome. Open `/` signed
-out. No API or account is required. Use only synthetic content. Save evidence
-under `docs/qa/long-text/`. See `docs/qr-long-text.md` for replay instructions.
+Use the local web app on a loopback HTTP origin in Chrome. Open `/` signed out.
+No API or account is required. Use only synthetic content. Save evidence under
+`docs/qa/long-text/`. See `docs/qr-long-text.md` for replay instructions.
 
-- [x] **QR-LONG-01 (P1): Single-line Input.** Passed on `31c3bb3` in Chrome
-  158 on Linux at 320 and 390 CSS px, `http://127.0.0.1:13002/`, 2026-11-28.
-  All 28 checks passed. The 5,020-code-unit paste stayed intact. Invalid
-  submit restored focus and blocked export.
+- [x] **QR-LONG-01 (P1): Single-line Input.** Passed on `31c3bb3` in Chrome 158
+      on Linux at 320 and 390 CSS px, `http://127.0.0.1:13002/`, 2026-11-28. All
+      28 checks passed. The 5,020-code-unit paste stayed intact. Invalid submit
+      restored focus and blocked export.
   - Purpose: Check horizontal caret scrolling, paste and URL validation.
   - Prerequisites: Shared setup above. Select Website. Use widths 320 and 390.
-  - Inputs: `https://example.org/` followed by 900 `a` characters; then the
-    same prefix followed by 5,000 `9` characters.
-  - Steps: (1) Paste the first URL into Website URL. Use End and Home to
-    check caret scrolling. Press End, Left twice, then B. Verify the value.
-    (2) Submit. (3) Replace the value with the second URL. Tab away, then submit.
+  - Inputs: `https://example.org/` followed by 900 `a` characters; then the same
+    prefix followed by 5,000 `9` characters.
+  - Steps: (1) Paste the first URL into Website URL. Use End and Home to check
+    caret scrolling. Press End, Left twice, then B. Verify the value. (2)
+    Submit. (3) Replace the value with the second URL. Tab away, then submit.
     (4) Replace it with the first URL and submit again.
   - Expected: Input stays one line. Only its internal scroll affects the caret.
     The page and control do not widen. A valid URL enables downloads. The
@@ -620,30 +620,31 @@ under `docs/qa/long-text/`. See `docs/qr-long-text.md` for replay instructions.
   - Evidence: Save value comparisons, dimensions, focus, errors and download
     states in `docs/qa/long-text/input-integrated.json`.
   - Cleanup: Clear the synthetic clipboard value and close only the QA tab.
-- [x] **QR-LONG-02 (P1): Multiline Textarea.** Passed on `31c3bb3` in Chrome
-  158 on Linux at 320 and 390 CSS px, `http://127.0.0.1:13002/`, 2026-11-28.
-  All 48 checks passed. A long word wrapped without horizontal page scroll.
-  The 5,000-code-unit paste stayed intact and could not export.
+- [x] **QR-LONG-02 (P1): Multiline Textarea.** Passed on `31c3bb3` in Chrome 158
+      on Linux at 320 and 390 CSS px, `http://127.0.0.1:13002/`, 2026-11-28. All
+      48 checks passed. A long word wrapped without horizontal page scroll. The
+      5,000-code-unit paste stayed intact and could not export.
   - Purpose: Check unbroken wrapping, caret edits, length and QR capacity.
   - Prerequisites: Shared setup above. Select Text. Use widths 320 and 390.
   - Inputs: 900 `w` characters, 4,096 `9` characters, 5,000 `9` characters,
     3,000 `w` characters, `Café\n東京`, and three spaces.
   - Steps: (1) Paste the 900-character word. Press Left twice, then B. Verify
-    the value and submit. (2) Submit each remaining value in order. (3) Select SMS,
-    enter `+12025550123`, and check an empty message and the 5,000-digit paste.
-  - Expected: The word wraps without horizontal page or control overflow.
-    Edits preserve surrounding characters and the caret. The 4,096 digits
-    fit; the 5,000 digits stay intact, fail validation, and cannot export.
-    The 3,000-letter value fails QR capacity, not field validation. Unicode
-    and a newline stay intact. Whitespace-only Text fails as before. SMS
-    permits an empty message and rejects the over-limit message without clipping.
+    the value and submit. (2) Submit each remaining value in order. (3) Select
+    SMS, enter `+12025550123`, and check an empty message and the 5,000-digit
+    paste.
+  - Expected: The word wraps without horizontal page or control overflow. Edits
+    preserve surrounding characters and the caret. The 4,096 digits fit; the
+    5,000 digits stay intact, fail validation, and cannot export. The
+    3,000-letter value fails QR capacity, not field validation. Unicode and a
+    newline stay intact. Whitespace-only Text fails as before. SMS permits an
+    empty message and rejects the over-limit message without clipping.
   - Evidence: Save scroll dimensions, height, value comparisons, errors and
     download states in `docs/qa/long-text/textarea-integrated.json`.
   - Cleanup: Clear the synthetic clipboard value and close only the QA tab.
 
-Coverage: Website Input and local validation QR-LONG-01; Text and SMS
-Textarea, field length and QR capacity QR-LONG-02. Dynamic writes and QR image
-contents remain covered by QR-EDITOR-01/02/04.
+Coverage: Website Input and local validation QR-LONG-01; Text and SMS Textarea,
+field length and QR capacity QR-LONG-02. Dynamic writes and QR image contents
+remain covered by QR-EDITOR-01/02/04.
 
 ## Dedicated sign-in
 
@@ -660,11 +661,11 @@ authorization codes, or complete issuer redirect URLs.
     `/login?return_to=https%3A%2F%2Fexample.org`, and 1440 and 320 CSS px.
   - Steps: 1. Open each URL directly on each origin. 2. At each width, use Tab
     to reach **Log in with Yopem** without activating it.
-  - Expected: `/auth/login` serves HTML. Both the trailing-slash form and
-    the legacy route redirect to `/auth/login`. The legacy query is discarded. One centered card has a **Welcome**
-    heading, one focusable outline action, and no app shell, artwork, credential
-    fields, overflow, or `/api/codes` request. The canonical HTML has `no-store`
-    and `noindex`.
+  - Expected: `/auth/login` serves HTML. Both the trailing-slash form and the
+    legacy route redirect to `/auth/login`. The legacy query is discarded. One
+    centered card has a **Welcome** heading, one focusable outline action, and
+    no app shell, artwork, credential fields, overflow, or `/api/codes` request.
+    The canonical HTML has `no-store` and `noindex`.
   - Evidence: Save sanitized headers and desktop and phone captures in
     `01-routing.txt`, `01-desktop.png`, and `01-phone.png`.
   - Cleanup: Close the QA tab. No data to remove.
@@ -865,8 +866,8 @@ session or an isolated mock of the existing session contract. If the local
 server is not available, build a disposable copy with `PUBLIC_ORIGIN` set to
 `https://qr.example.com`. Capture the production Nitro fetch handler through
 `srvx` without opening another listener. Serve these responses and the built
-public assets in a page-scoped Chrome route at `https://qr-theme-qa.test`.
-Use `401` on `GET /api/codes` for sign-in and `200` with `[]` for dashboard.
+public assets in a page-scoped Chrome route at `https://qr-theme-qa.test`. Use
+`401` on `GET /api/codes` for sign-in and `200` with `[]` for dashboard.
 
 - [x] **QR-THEME-01 (P1): Keyboard selection and route persistence.**
   - **Purpose:** Check accessible selection and preference across Studio,
@@ -874,30 +875,31 @@ Use `401` on `GET /api/codes` for sign-in and `200` with `[]` for dashboard.
   - **Prerequisites:** Shared setup. Start on `/` with no theme preference.
   - **Inputs:** `Dark`, `Light`; `/`, `/auth/login`, `/dashboard`.
   - **Steps:** 1. Tab to the Theme control and open it with Enter. 2. Select
-    Dark with arrow keys and Enter. 3. Use the Sign in link, reload `/auth/login`,
-    and check the theme. 4. Open `/dashboard` in a local signed-in session;
-    check the theme, select Light, and return to Studio. 5. Reload `/`.
+    Dark with arrow keys and Enter. 3. Use the Sign in link, reload
+    `/auth/login`, and check the theme. 4. Open `/dashboard` in a local
+    signed-in session; check the theme, select Light, and return to Studio. 5.
+    Reload `/`.
   - **Expected:** Trigger has a visible focus ring and accessible Theme name.
-    Options have names and selection state. Focus returns to the trigger.
-    Pages keep the active theme after navigation and reload. The local storage
-    key changes to `dark` or `light`. No auth state changes.
+    Options have names and selection state. Focus returns to the trigger. Pages
+    keep the active theme after navigation and reload. The local storage key
+    changes to `dark` or `light`. No auth state changes.
   - **Evidence:** Save focus, selected option, URLs, and root theme to
     `docs/qa/QR-THEME-01/browser.json`. Do not save account data.
   - **Cleanup:** Restore the prior local storage value or close the context.
   - **Status:** Passed on 2026-11-28 in Chrome with the isolated build. Dark
-    persisted through sign-in reload and the dashboard with a simulated
-    session. Light persisted on return to Studio. No live login was used.
+    persisted through sign-in reload and the dashboard with a simulated session.
+    Light persisted on return to Studio. No live login was used.
 
 - [x] **QR-THEME-02 (P1): Apply theme before hydration.**
   - **Purpose:** Check no light frame on a dark reload and allow the bootstrap
     under the current CSP.
-  - **Prerequisites:** Shared setup. Use Chrome to block app modules only;
-    keep document scripts and CSS enabled.
+  - **Prerequisites:** Shared setup. Use Chrome to block app modules only; keep
+    document scripts and CSS enabled.
   - **Inputs:** `yopem-ui-theme=dark`, then `light`; `/` and `/auth/login`.
   - **Steps:** 1. Store Dark with the Theme control. 2. Block app modules and
     reload each route. 3. Inspect the inline head script, CSP nonce, root
-    `data-theme`, computed `color-scheme`, and page background. 4. Repeat
-    with Light. 5. Unblock modules, reload, and inspect hydration messages.
+    `data-theme`, computed `color-scheme`, and page background. 4. Repeat with
+    Light. 5. Unblock modules, reload, and inspect hydration messages.
   - **Expected:** The first styled document uses the saved palette and color
     scheme with no app modules. The script uses the document CSP nonce.
     Hydration does not change the palette or report a theme mismatch.
@@ -919,20 +921,20 @@ Use `401` on `GET /api/codes` for sign-in and `200` with `[]` for dashboard.
     check fallback. 4. Set a 320 pixel viewport, open the picker, and check
     Escape, focus return, visible icon, and header overflow.
   - **Expected:** System tracks the OS; explicit Dark ignores OS changes.
-    Invalid storage falls back to System. Picker remains visible and usable
-    with no horizontal page overflow. Escape does not change the preference.
+    Invalid storage falls back to System. Picker remains visible and usable with
+    no horizontal page overflow. Escape does not change the preference.
   - **Evidence:** Save mode, media values, responsive dimensions, and focus
     results to `docs/qa/QR-THEME-03/browser.json`.
   - **Cleanup:** Restore media, viewport, and local storage settings.
   - **Status:** Passed on 2026-11-28 in Chrome with the isolated build. System
-    tracked both OS values, explicit Dark overrode the OS, and an invalid
-    value fell back to System. At 320 px, the header and page had no horizontal
+    tracked both OS values, explicit Dark overrode the OS, and an invalid value
+    fell back to System. At 320 px, the header and page had no horizontal
     overflow. Escape kept the selection and returned focus.
 
 Coverage: named keyboard control and persistence → QR-THEME-01; early paint,
 CSP, and hydration → QR-THEME-02; live system changes, fallback, and narrow
-navigation → QR-THEME-03. API and data integrity are not applicable because
-only a browser display preference changes.
+navigation → QR-THEME-03. API and data integrity are not applicable because only
+a browser display preference changes.
 
 Tested revision: base `4ffb7c3` plus the shared worktree snapshot. Tested blob
 IDs: root `71a0f86`, picker `48e53c6`, runtime `a729111`, bootstrap `82084f0`,
