@@ -46,6 +46,7 @@ function keepInputFocusUntilSubmit(event: MouseEvent<HTMLButtonElement>) {
 export function LocalEditor() {
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
+  const previewHeading = useRef<HTMLHeadingElement>(null)
   const [kind, setKind] = useState<PayloadKind>("url")
   const [payload, setPayload] = useState<string | null>(null)
 
@@ -64,7 +65,17 @@ export function LocalEditor() {
           ?.focus(),
       )
     },
-    onSubmit: ({ value }) => setPayload(localPayload(kind, value)),
+    onSubmit: ({ value }) => {
+      setPayload(localPayload(kind, value))
+      requestAnimationFrame(() => {
+        const heading = previewHeading.current
+
+        if (!heading) return
+
+        heading.focus({ preventScroll: true })
+        heading.scrollIntoView({ block: "nearest" })
+      })
+    },
   })
 
   function changeKind(value: PayloadKind | null) {
@@ -168,7 +179,7 @@ export function LocalEditor() {
                 className="qr-studio-generate"
                 onMouseDown={keepInputFocusUntilSubmit}
               >
-                Generate QR <ArrowRightIcon aria-hidden="true" size={17} />
+                Generate QR code <ArrowRightIcon aria-hidden="true" size={17} />
               </Button>
             </form>
             <Text className="qr-studio-privacy">
@@ -181,6 +192,7 @@ export function LocalEditor() {
       <QrPreview
         payload={payload}
         demoPayload="https://example.org"
+        headingFocus={{ ref: previewHeading, tabIndex: -1 }}
         emptyText="Generate a QR code to see it here."
       />
     </Card>

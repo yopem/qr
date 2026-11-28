@@ -4,6 +4,8 @@ import * as stylex from "@stylexjs/stylex"
 import { DownloadIcon, ScanIcon } from "lucide-react"
 import { useId, useRef, useState } from "react"
 
+import type { HeadingProps } from "@/components/ui/heading"
+
 import { Box } from "@/components/ui/box"
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
@@ -35,10 +37,12 @@ const styles = stylex.create({
 export function QrPreview({
   payload,
   demoPayload,
+  headingFocus,
   emptyText,
 }: {
   payload: string | null
   demoPayload?: string
+  headingFocus?: Pick<HeadingProps, "ref" | "tabIndex">
   emptyText: string
 }) {
   const id = useId()
@@ -89,7 +93,11 @@ export function QrPreview({
       <CardPanel className="qr-preview-panel">
         <Stack className="qr-preview-stack">
           <HStack className="qr-preview-heading">
-            <Heading id={`${id}-preview`} className="qr-studio-pane-title">
+            <Heading
+              id={`${id}-preview`}
+              {...headingFocus}
+              className="qr-studio-pane-title"
+            >
               QR preview
             </Heading>
             {demoPayload && (
