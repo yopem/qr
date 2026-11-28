@@ -48,6 +48,9 @@ Axum. Keep the web URL and `PUBLIC_ORIGIN` identical, including host and port.
 The local PostgreSQL port is available only on loopback. `docker compose stop`
 stops the database and keeps its volume.
 
+For local QR generation only, run `bun run dev` without PostgreSQL or Axum.
+Sign-in and saved dynamic codes need both services.
+
 Run `bun run lint`, `bun run format:check`, and `bun run typecheck` for the web
 workspaces. Run `cargo fmt --all -- --check` and
 `cargo clippy --workspace --all-targets --locked` for Rust.
@@ -68,6 +71,23 @@ The proxy preserves the request path and query. Browser API requests use the web
 origin. Axum checks that the `Origin` header on protected writes matches
 `PUBLIC_ORIGIN`. Do not add a separate public API host or enable CORS for this
 setup. Unknown API paths stay with Axum and do not return frontend HTML.
+
+## Web SSR and analytics
+
+For a standalone web build, set `PUBLIC_ORIGIN` to the HTTPS address of the
+public proxy, then run `bun run build` and `bun run --filter @qr/web start` from
+the repository root. The proxy must send backend paths to Axum. The service
+worker runs only in production mode and needs HTTPS or localhost.
+
+Analytics is off by default. To use it, set `PUBLIC_ANALYTICS_ENABLED=true`
+before the web build. Set `PUBLIC_GA_MEASUREMENT_ID` for GA4, or set both
+`PUBLIC_UMAMI_SCRIPT_URL` and `PUBLIC_UMAMI_WEBSITE_ID` for Umami. The GA4 tag
+loads only after the visitor selects **Allow Google Analytics**. Turn off
+Enhanced Measurement in the GA4 property so only app-defined page views are
+sent. Use an HTTPS Umami script that sends to its own origin. The app does not
+send QR content or URL queries to either provider. Disclose Umami in the site
+privacy policy before you enable it. The default container build passes only
+`PUBLIC_ORIGIN`, so it leaves analytics off.
 
 ## Production containers
 
