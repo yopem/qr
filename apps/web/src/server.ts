@@ -89,7 +89,12 @@ export default createServerEntry({
     const headers = new Headers(response.headers)
     headers.set("X-Request-ID", requestId)
     headers.set("X-Content-Type-Options", "nosniff")
-    headers.set("Referrer-Policy", "strict-origin-when-cross-origin")
+    headers.set(
+      "Referrer-Policy",
+      /^\/(login|dashboard)(\/|$)/i.test(path)
+        ? "no-referrer"
+        : "strict-origin-when-cross-origin",
+    )
     headers.set(
       "Permissions-Policy",
       "camera=(), microphone=(), geolocation=()",

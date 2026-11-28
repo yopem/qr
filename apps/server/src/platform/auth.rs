@@ -492,7 +492,7 @@ fn query_value(uri: &Uri, name: &str) -> Result<Option<String>, AuthError> {
 }
 
 fn safe_target(origin: &Url, target: &str) -> Result<String, AuthError> {
-    if !matches!(target, "/" | "/?mode=dynamic") {
+    if !matches!(target, "/" | "/?mode=dynamic" | "/dashboard") {
         return Err(AuthError::BadRequest);
     }
     origin

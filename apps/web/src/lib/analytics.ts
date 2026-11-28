@@ -94,21 +94,12 @@ export function initializeAnalytics() {
   let googleLoaded = false
 
   let googleAllowed = false
+  let umamiStarted = false
   let umamiReady = false
   let previousPath: string | undefined
 
-  function updateGoogleConsent() {
-    if (!gaMeasurementId) return
-
-    const allowed = googleAnalyticsAllowed()
-
-    if (googleAllowed === allowed) return
-
-    googleAllowed = allowed
-    Reflect.set(window, `ga-disable-${gaMeasurementId}`, !allowed)
-    setGoogleConsent("update", allowed ? "granted" : "denied")
-
-    if (!allowed) return
+  function trackGooglePageView() {
+    if (!gaMeasurementId || !googleAllowed) return
 
     if (!googleLoaded) {
       googleLoaded = true
@@ -124,7 +115,21 @@ export function initializeAnalytics() {
       document.head.append(analyticsScript(url.href))
     }
 
-    if (previousPath === "/") gtag("event", "page_view", googlePageFields)
+    gtag("event", "page_view", googlePageFields)
+  }
+
+  function updateGoogleConsent() {
+    if (!gaMeasurementId) return
+
+    const allowed = googleAnalyticsAllowed()
+
+    if (googleAllowed === allowed) return
+
+    googleAllowed = allowed
+    Reflect.set(window, `ga-disable-${gaMeasurementId}`, !allowed)
+    setGoogleConsent("update", allowed ? "granted" : "denied")
+
+    if (previousPath === "/") trackGooglePageView()
   }
 
   function trackUmamiPageView() {
@@ -138,7 +143,10 @@ export function initializeAnalytics() {
     subscribeToGoogleAnalyticsConsent(updateGoogleConsent)
   }
 
-  if (umamiScriptUrl && umamiWebsiteId) {
+  function startUmami() {
+    if (umamiStarted || !umamiScriptUrl || !umamiWebsiteId) return
+
+    umamiStarted = true
     const script = analyticsScript(umamiScriptUrl)
     script.dataset.websiteId = umamiWebsiteId
     script.dataset.autoTrack = "false"
@@ -163,7 +171,8 @@ export function initializeAnalytics() {
 
     if (pathname !== "/") return
 
-    if (googleAllowed) gtag("event", "page_view", googlePageFields)
+    trackGooglePageView()
+    startUmami()
 
     if (umamiReady) trackUmamiPageView()
   }

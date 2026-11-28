@@ -230,6 +230,93 @@ Coverage: build and accessibility 01; install and recovery 02; proxy and cache
 isolation 03; analytics consent and privacy 04; SEO 05. Editor input and API
 data workflows have separate cases. Payments are not used by this shell.
 
+## Login and dashboard integration
+
+Use the pinned tools and repository-root commands in `README.md`. Use a local
+Vite/Nitro origin, then an approved isolated HTTPS Caddy preview of the same
+revision. Use Playwriter with a clean QA profile and an approved issuer test
+account for signed-in steps. Use only isolated analytics properties. Save
+sanitized evidence under `docs/qa/<case ID>/`. Do not save credentials, redirect
+queries from the issuer, or cookie values. Run P0 cases first.
+
+- [ ] **QR-ROUTES-01 (P0): Same-origin route split.** Purpose: check the
+      frontend and Axum boundary in dev and built SSR behind Caddy.
+      Prerequisites: QR-DEPLOY-01 and QR-DEPLOY-02 setup; both routes present.
+      Inputs: `/login`, `/dashboard`, `/api/codes`, `/api/qa-missing`,
+      `/auth/authorize?return_to=%2Fdashboard`, `/health`. Steps: (1) From root,
+      use `curl` without redirect following on each origin and path. (2) Follow
+      the anonymous dashboard redirect in Playwriter and sign in with the test
+      account. (3) Reload `/dashboard` and inspect same-origin requests.
+      Expected: login returns SSR HTML (200); dashboard returns a web shell
+      (200) with no account data. On hydration it sends signed-out users to
+      login and shows saved codes to signed-in users. Axum returns 401 for
+      anonymous `/api/codes`, a JSON 404 for the missing API path, 303 to the
+      issuer for authorize, and 200 for health. The issuer callback uses the
+      browser origin. Dashboard API requests do not use a separate origin.
+      Evidence: `routing.txt` with statuses, content types, and redirect paths.
+      Cleanup: sign out and stop only services started for this case. Status:
+      pending.
+- [ ] **QR-ROUTES-02 (P0): Private HTML stays out of caches.** Purpose: prevent
+      offline disclosure of signed-in HTML. Prerequisites: QR-SHELL-02 setup and
+      an approved issuer test account. Inputs: `/login`, `/dashboard`,
+      `/api/codes`, and `/auth/`. Steps: (1) Load `/` online and wait for the
+      worker to control the page. (2) In the QA profile, visit the login page
+      while signed out, then sign in and reload the dashboard. Inspect response
+      headers and Cache Storage in Playwriter. (3) Go offline and reload
+      `/dashboard`. Expected: login and dashboard navigation responses have
+      `Cache-Control: no-store`. No cache contains any input route or its
+      response. Offline reload does not show signed-in HTML or account data; the
+      public offline fallback can appear. Evidence: `cache.txt` with header and
+      cache key summaries, and `offline.png`. Cleanup: go online, sign out, and
+      remove only the QA profile's site data. Status: pending.
+- [ ] **QR-ROUTES-03 (P0): Analytics stays on the studio.** Purpose: exclude
+      login and dashboard paths, queries, and referrers from provider requests.
+      Prerequisites: preview build with both isolated providers enabled and
+      QR-SHELL-04 consent setup. Inputs: `/login?qa=qa-login-marker`,
+      `/dashboard?qa=qa-dashboard-marker`, and `/`. Steps: (1) Grant GA consent
+      on `/`. (2) Direct-load login while signed out and dashboard while signed
+      in; check the Network panel in Playwriter. (3) Use in-app links from the
+      studio to the two routes and back; inspect provider request fields.
+      Expected: direct private loads do not load either provider. In-app private
+      visits send no page view. Studio page views contain only `/` (or its
+      absolute URL), the public title, and an empty referrer. No provider
+      request includes a private path, a marker, or an account value. Evidence:
+      `analytics.txt` with sanitized field names and counts. Cleanup: sign out
+      and clear analytics consent in the QA profile. Status: pending.
+- [ ] **QR-ROUTES-04 (P1): Search discovery.** Purpose: keep sign-in and the
+      dashboard out of search while retaining studio discovery. Prerequisites:
+      local dev and isolated HTTPS preview with both routes. Inputs: `/`,
+      `/login`, `/dashboard`, `/robots.txt`, and `/sitemap.xml`. Steps: (1) From
+      root, use `curl` without redirect following on both origins and inspect
+      the login and dashboard responses. (2) As the preview test account,
+      inspect the dashboard title after hydration in Playwriter. (3) Read both
+      discovery files on each origin. Expected: login and dashboard emit
+      `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer`;
+      rendered pages have distinct titles and no canonical link to the studio.
+      The HTTPS sitemap lists only `/`; HTTPS robots permits crawlers to read
+      `noindex`. Dev robots disallows all, and the dev sitemap has no URLs.
+      Evidence: `discovery.txt` with headers, titles, and discovery bodies.
+      Cleanup: sign out. Status: pending.
+
+- [ ] **QR-ROUTES-05 (P0): Exact callback destination.** Purpose: allow the
+      dashboard return without widening OAuth redirects. Prerequisites:
+      QR-ROUTES-01 origins and the approved issuer test account. Inputs: the
+      `return_to` query values `%2Fdashboard`, `%2F%2Fexample.org`,
+      `%2Fdashboard%3Fx%3D1`, and duplicate `return_to=%2Fdashboard` keys.
+      Steps: (1) From root, use `curl` on `/auth/authorize` with each input,
+      without following redirects or storing cookies. (2) In Playwriter, use the
+      `/login` sign-in control and complete issuer sign-in. Expected: the exact
+      dashboard value returns 303 to the issuer; all other listed inputs return
+      400 with no redirect or auth cookie. The real callback returns to the
+      same-origin `/dashboard` after validation and sets a session cookie.
+      Evidence: `callback.txt` with statuses, redirect paths, and cookie
+      presence only. Cleanup: sign out. Status: pending.
+
+Coverage: proxy and session boundary QR-ROUTES-01; PWA and HTTP cache isolation
+QR-ROUTES-02; analytics privacy QR-ROUTES-03; metadata and robots QR-ROUTES-04;
+exact callback destination QR-ROUTES-05. Payments, schema changes, and new
+background work do not apply.
+
 ## Rust API and dynamic codes
 
 Run only with approval on isolated PostgreSQL. Use Rust 1.97.1, `curl` and setup

@@ -91,12 +91,26 @@ The development web proxy and production Caddy use the same public paths:
 | `/auth`, `/auth/*`                   | Axum OpenAuth flow            |
 | `/r`, `/r/*`                         | Axum dynamic-code redirects   |
 | `/openapi.json`, `/health`, `/ready` | Axum specification and probes |
-| All other paths, including `/sw.js`  | Bun SSR and public assets     |
+| `/`, `/login`, `/dashboard`          | Bun SSR                       |
+| Other web paths, including `/sw.js`  | Bun SSR and public assets     |
 
 The proxy preserves the request path and query. Browser API requests use the web
 origin. Axum checks that the `Origin` header on protected writes matches
 `PUBLIC_ORIGIN`. Do not add a separate public API host or enable CORS for this
 setup. Unknown API paths stay with Axum and do not return frontend HTML.
+
+### Web pages
+
+- [`/`](http://localhost:13002/): QR studio for local generation and export.
+- [`/login`](http://localhost:13002/login): sign in with OpenAuth. The web page
+  is separate from Axum's `/auth/*` endpoints. Sign-in returns to `/dashboard`.
+- [`/dashboard`](http://localhost:13002/dashboard): saved dynamic codes and scan
+  counts. Sign-in is required.
+
+Use the same paths on the HTTPS deployment origin. The production sitemap lists
+only the studio. Login and dashboard responses tell crawlers not to index them
+and use `Cache-Control: no-store`. The service worker precaches static files and
+the public offline page, not login or dashboard HTML.
 
 ### API contract
 
@@ -125,10 +139,11 @@ before the web build. Set `PUBLIC_GA_MEASUREMENT_ID` for GA4, or set both
 `PUBLIC_UMAMI_SCRIPT_URL` and `PUBLIC_UMAMI_WEBSITE_ID` for Umami. The GA4 tag
 loads only after the visitor selects **Allow Google Analytics**. Turn off
 Enhanced Measurement in the GA4 property so only app-defined page views are
-sent. Use an HTTPS Umami script that sends to its own origin. The app does not
-send QR content or URL queries to either provider. Disclose Umami in the site
-privacy policy before you enable it. The default container build passes only
-`PUBLIC_ORIGIN`, so it leaves analytics off.
+sent. Use an HTTPS Umami script that sends to its own origin. Analytics starts
+only on the studio and sends no page views for login or dashboard. The app sends
+neither QR content nor URL queries to either provider. Disclose Umami in the
+site privacy policy before you enable it. The default container build passes
+only `PUBLIC_ORIGIN`, so it leaves analytics off.
 
 ## Production containers
 
