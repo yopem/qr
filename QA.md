@@ -81,3 +81,92 @@ this pass. Clear storage and unregister the worker on the QA origin after use.
 Coverage: build and accessibility 01; install and recovery 02; proxy and
 cache isolation 03; analytics consent and privacy 04; SEO 05. Editor input and
 API data workflows have separate cases. Payments are not used by this shell.
+
+## Rust API and dynamic codes
+
+Run only with approval on isolated PostgreSQL. Use Rust 1.97.1, `curl` and
+setup in `README.md` from repository root. Set `PUBLIC_ORIGIN` to
+`http://localhost:3000` and `API_BIND` to `127.0.0.1:4000`. Use two issuer test
+accounts, A and B, and a fresh `AUTH_SESSION_KEY`. Use the public origin for
+all requests. Save sanitized evidence under `docs/qa/backend/`; omit OAuth
+codes, tokens, cookie values and secrets. Stop only processes started for QA
+and remove only isolated data on completion. Run 01 first, then P0 before P1.
+
+- [ ] **QR-API-01 (P1): Migration and readiness.** Purpose: verify migration
+      history and health. Prerequisites: isolated empty PostgreSQL. Inputs:
+      isolated `DATABASE_URL`. Steps: (1) Run `cargo run --locked -p
+      qr-migration -- up` twice from root. (2) Start `cargo run --locked -p
+      qr-server` and the web proxy from root. (3) Request `/health` and
+      `/ready` with `curl -i`. Expected: the second migration applies nothing;
+      both endpoints return 200. Evidence: `01-setup.txt`, migration and HTTP
+      output. Cleanup: shared. Status: pending.
+- [ ] **QR-API-02 (P0): OpenAuth and logout.** Purpose: verify callback,
+      one-use state, return allowlist, and session invalidation. Prerequisites:
+      01 and issuer approval for the exact callback. Inputs: account A,
+      `/auth/authorize?return_to=%2F%3Fmode%3Ddynamic` and
+      `/auth/authorize?return_to=%2F%2Fexample.org`. Steps: (1) Open the first
+      route and sign in. (2) Request `/api/codes`; replay the completed callback
+      locally without saving its URL. (3) Open the second authorize URL.
+      (4) POST `/auth/logout` from the public origin and request `/api/codes`
+      again. Expected: Google and PKCE S256; success returns to `/?mode=dynamic`
+      and sets host-only HttpOnly SameSite=Lax cookies; replay and unsafe
+      target give 400; logout gives 204 and clears the cookie; list gives 401.
+      Evidence: `02-auth.txt`, statuses and cookie attribute names only.
+      Cleanup: shared. Status: pending.
+- [ ] **QR-API-03 (P0): Ownership.** Purpose: protect private codes.
+      Prerequisites: 01 and separate sessions for A and B. Inputs: create as A
+      with `{"name":"Private QA","url":"https://example.org/qa"}`. Steps:
+      (1) From B, list, PATCH A's returned ID with the same JSON, and DELETE
+      that ID. (2) From A, list. Expected: B's list excludes the ID; writes
+      give 404; A retains the unchanged code. Evidence: `03-isolation.txt`,
+      statuses and synthetic rows. Cleanup: delete as A. Status: pending.
+- [ ] **QR-API-04 (P0): Write origin.** Purpose: prevent cross-origin writes.
+      Prerequisites: 01 and a local cookie jar for A. Inputs: JSON
+      `{"name":"Origin QA","url":"https://example.org/origin"}`. Steps:
+      (1) POST `/api/codes` with the cookie and `Content-Type: application/json`
+      using `curl`, once with no Origin, once with `Origin: https://example.org`,
+      and once with two Origin headers. (2) List as A. Expected: all writes
+      give 403 and no row is stored. Evidence: `04-csrf.txt`, statuses and
+      list. Cleanup: delete the cookie jar; shared. Status: pending.
+- [ ] **QR-API-05 (P1): Edit, scans, and delete.** Purpose: verify atomic
+      counts, stable IDs and immediate redirects. Prerequisites: 01 and A's
+      session. Inputs: create `{"name":"Scan QA","url":"https://example.org/first"}`
+      then update to `{"name":"Scan QA edited","url":"https://example.org/second"}`.
+      Steps: (1) POST `/api/codes` with matching Origin and record ID.
+      (2) Without cookies, use `curl -I` for one HEAD and `curl -i` for 16
+      parallel GETs to `/r/{id}` without following redirects. (3) List, PATCH
+      with matching Origin, and scan again. (4) DELETE with matching Origin
+      and retry GET. Expected: create gives 201 and scans 0; all redirects
+      give 307 and `Cache-Control: no-store`; HEAD does not count; list gives
+      scans 16; PATCH gives 200 and preserves scans; next scan uses second
+      URL; DELETE gives 204 and final GET gives 404. Evidence: `05-scans.txt`,
+      statuses, Locations and counts. Cleanup: remove code if needed.
+      Status: pending.
+- [ ] **QR-API-06 (P1): Validation and OpenAPI.** Purpose: verify boundary
+      responses and specification. Prerequisites: 01 and A's session.
+      Inputs: missing `name`, whitespace-only name, a 121-character name,
+      `javascript:alert(1)` as URL, a URL with credentials, malformed JSON,
+      unknown field, and valid `Café 東京` with `https://example.org/`. Steps:
+      (1) POST each input with matching Origin. (2) List and request
+      `/api/unknown` and `/openapi.json`. (3) Run `cargo run --locked -p
+      qr-server --bin export-openapi` from root; compare parsed JSON with the
+      served specification. Expected: invalid inputs give 400 and no writes;
+      valid input returns 201 with `id`, `name`, `url`, `scans`; unknown path
+      gives 404 JSON; both specifications agree and include cookie and Origin
+      requirements. Evidence: `06-contract.txt`, statuses and comparison.
+      Cleanup: delete Unicode row. Status: pending.
+- [ ] **QR-API-07 (P0): Refresh and revocation.** Purpose: verify rotation
+      and rejection of an invalid refresh grant. Prerequisites: 01 and an
+      issuer operator who can revoke a test grant and confirm access expiry.
+      Inputs: test session A. Steps: (1) Sign in and wait for access expiry.
+      (2) In parallel, make two authenticated GETs to `/api/codes`.
+      (3) Revoke the grant, wait for next access expiry, and repeat the list.
+      Expected: both first requests give 200; after revocation requests give
+      401 and no code data. Evidence: `07-refresh.txt`, times and statuses
+      only. Cleanup: shared. Status: pending; requires test-grant support.
+
+Coverage: setup 01; auth and isolation 02–04, 07; codes and API 03–06;
+concurrency 05 and 07. QA-001–007 cover the related product workflows. PWA,
+payments, client analytics, and UI accessibility are outside the Rust API
+scope. Builds, database changes, endpoint probes, browser checks, and deploys
+need separate approval.
