@@ -58,32 +58,30 @@ function svgImage(svg: SVGSVGElement) {
 }
 
 async function pngImage(svg: SVGSVGElement) {
-  const width = svg.width.baseVal.value
-  const height = svg.height.baseVal.value
+  const canvas = document.createElement("canvas")
+  canvas.width = svg.width.baseVal.value
+  canvas.height = svg.height.baseVal.value
+  const context = canvas.getContext("2d")
+
+  if (!context) throw new Error("Canvas unavailable")
+
+  const image = new Image()
   const url = URL.createObjectURL(svgImage(svg))
 
   try {
-    const image = new Image()
     image.src = url
     await image.decode()
-
-    const canvas = document.createElement("canvas")
-    canvas.width = width
-    canvas.height = height
-    const context = canvas.getContext("2d")
-
-    if (!context) throw new Error("Canvas unavailable")
     context.drawImage(image, 0, 0, canvas.width, canvas.height)
-
-    return await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob)
-        else reject(new Error("PNG unavailable"))
-      })
-    })
   } finally {
     URL.revokeObjectURL(url)
   }
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob)
+      else reject(new Error("PNG unavailable"))
+    })
+  })
 }
 
 export async function downloadArtwork(
