@@ -1,5 +1,7 @@
+import type { Ref } from "react"
+
 import * as stylex from "@stylexjs/stylex"
-import { ScanIcon } from "lucide-react"
+import { DownloadIcon, ScanIcon } from "lucide-react"
 import { useId, useRef, useState } from "react"
 
 import { Box } from "@/components/ui/box"
@@ -32,9 +34,11 @@ const styles = stylex.create({
 
 export function QrPreview({
   payload,
+  demoPayload,
   emptyText,
 }: {
   payload: string | null
+  demoPayload?: string
   emptyText: string
 }) {
   const id = useId()
@@ -44,18 +48,24 @@ export function QrPreview({
   const [label, setLabel] = useState("")
   const [exporting, setExporting] = useState(false)
   const [exportMessage, setExportMessage] = useState("")
-  const artwork = payload ? qrArtwork(payload) : null
+  const previewPayload = payload ?? demoPayload
+  const artwork = previewPayload ? qrArtwork(previewPayload) : null
+  const showingDemo = !payload && Boolean(demoPayload)
   const scanContrast = hasScanContrast(dark, light)
-  const caption = label.trim()
+  const ready = Boolean(artwork && !showingDemo)
+  const canExport = ready && scanContrast && !exporting
+  const mode = showingDemo ? "Demo code" : artwork ? "Your code" : "No code"
 
-  const captionHeight =
-    artwork && caption ? Math.ceil(artwork.width * 0.125) : 0
+  const exportIcon = demoPayload ? (
+    <DownloadIcon aria-hidden="true" size={16} />
+  ) : null
 
-  const height = artwork ? artwork.width + captionHeight : 0
-  const scale = artwork ? Math.ceil(1024 / artwork.width) : 1
+  const emptyMessage = payload
+    ? "This content does not fit in a QR code. Use less text."
+    : emptyText
 
   async function download(format: "svg" | "png") {
-    if (!svgRef.current || !scanContrast || exporting) return
+    if (!svgRef.current || !canExport) return
     setExportMessage("")
     setExporting(true)
 
@@ -70,106 +80,164 @@ export function QrPreview({
   }
 
   return (
-    <Card render={<section />} aria-labelledby={`${id}-preview`}>
-      <CardPanel>
-        <Stack>
-          <Heading id={`${id}-preview`}>QR preview</Heading>
-          <Box className="qr-preview-stage" data-visual="">
-            {artwork ? (
-              <Box className="qr-preview-art">
-                <svg
-                  ref={svgRef}
-                  xmlns="http://www.w3.org/2000/svg"
-                  width={artwork.width * scale}
-                  height={height * scale}
-                  viewBox={`0 0 ${artwork.width} ${height}`}
-
-                  {...stylex.props(styles.image)}
-                >
-                  <title>Generated QR code</title>
-                  <rect width={artwork.width} height={height} fill={light} />
-                  <path d={artwork.path} fill={dark} />
-                  {caption && (
-                    <text
-                      x={artwork.width / 2}
-                      y={artwork.width + captionHeight * 0.44}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fontFamily="monospace"
-                      fontSize={artwork.width * 0.032}
-                      fontWeight="bold"
-                      fill={dark}
-                    >
-                      {caption}
-                    </text>
-                  )}
-                </svg>
-              </Box>
-            ) : (
-              <output className="qr-preview-empty">
-                <ScanIcon aria-hidden="true" size={52} strokeWidth={1.25} />
-                {payload
-                  ? "This content does not fit in a QR code. Use less text."
-                  : emptyText}
+    <Card
+      render={<section />}
+      bordered={!demoPayload}
+      aria-labelledby={`${id}-preview`}
+      className="qr-preview"
+    >
+      <CardPanel className="qr-preview-panel">
+        <Stack className="qr-preview-stack">
+          <HStack className="qr-preview-heading">
+            <Heading id={`${id}-preview`} className="qr-studio-pane-title">
+              QR preview
+            </Heading>
+            {demoPayload && (
+              <output
+                className="qr-preview-mode"
+                data-ready={ready || undefined}
+              >
+                {mode}
               </output>
             )}
-          </Box>
-          <HStack>
-            <Field xstyle={editorStyles.field}>
-              <FieldLabel htmlFor={`${id}-dark`}>Dark color</FieldLabel>
-              <Input
-                id={`${id}-dark`}
-                type="color"
-                value={dark}
-                onChange={(event) => setDark(event.currentTarget.value)}
-              />
-            </Field>
-            <Field xstyle={editorStyles.field}>
-              <FieldLabel htmlFor={`${id}-light`}>Light color</FieldLabel>
-              <Input
-                id={`${id}-light`}
-                type="color"
-                value={light}
-                onChange={(event) => setLight(event.currentTarget.value)}
-              />
-            </Field>
           </HStack>
-          <Field xstyle={editorStyles.field}>
-            <FieldLabel htmlFor={`${id}-label`}>
-              Brand label (optional)
-            </FieldLabel>
-            <Input
-              id={`${id}-label`}
-              autoComplete="off"
-              maxLength={24}
-              value={label}
-              onChange={(event) => setLabel(event.currentTarget.value)}
-            />
-          </Field>
+          <QrPreviewStage
+            artwork={artwork}
+            caption={label.trim()}
+            dark={dark}
+            light={light}
+            ref={svgRef}
+            showingDemo={showingDemo}
+            emptyMessage={emptyMessage}
+          />
+          <Box className="qr-preview-appearance">
+            <HStack>
+              <Field xstyle={editorStyles.field}>
+                <FieldLabel htmlFor={`${id}-dark`}>Dark color</FieldLabel>
+                <Input
+                  id={`${id}-dark`}
+                  type="color"
+                  value={dark}
+                  onChange={(event) => setDark(event.currentTarget.value)}
+                />
+              </Field>
+              <Field xstyle={editorStyles.field}>
+                <FieldLabel htmlFor={`${id}-light`}>Light color</FieldLabel>
+                <Input
+                  id={`${id}-light`}
+                  type="color"
+                  value={light}
+                  onChange={(event) => setLight(event.currentTarget.value)}
+                />
+              </Field>
+            </HStack>
+            <Field xstyle={editorStyles.field}>
+              <FieldLabel htmlFor={`${id}-label`}>
+                Brand label (optional)
+              </FieldLabel>
+              <Input
+                id={`${id}-label`}
+                autoComplete="off"
+                maxLength={24}
+                value={label}
+                onChange={(event) => setLabel(event.currentTarget.value)}
+              />
+            </Field>
+          </Box>
           {!scanContrast && (
             <Text role="alert">
               Choose a darker code and a lighter background for reliable scans.
             </Text>
           )}
-          <Wrap>
+          <Wrap className="qr-preview-exports">
             <Button
               variant="outline"
-              disabled={!artwork || !scanContrast || exporting}
+              disabled={!canExport}
               onClick={() => void download("svg")}
             >
+              {exportIcon}
               Download SVG
             </Button>
             <Button
               variant="outline"
-              disabled={!artwork || !scanContrast || exporting}
+              disabled={!canExport}
               onClick={() => void download("png")}
             >
+              {exportIcon}
               Download PNG
             </Button>
           </Wrap>
-          <output>{exporting ? "Preparing download…" : exportMessage}</output>
+          <output className="qr-export-status">
+            {exporting ? "Preparing download…" : exportMessage}
+          </output>
         </Stack>
       </CardPanel>
     </Card>
+  )
+}
+
+export function QrPreviewStage({
+  artwork,
+  caption,
+  dark,
+  light,
+  ref,
+  showingDemo,
+  emptyMessage,
+}: {
+  artwork: ReturnType<typeof qrArtwork>
+  caption: string
+  dark: string
+  light: string
+  ref: Ref<SVGSVGElement>
+  showingDemo: boolean
+  emptyMessage: string
+}) {
+  if (!artwork)
+    return (
+      <Box className="qr-preview-stage" data-visual="">
+        <output className="qr-preview-empty">
+          <ScanIcon aria-hidden="true" size={52} strokeWidth={1.25} />
+          {emptyMessage}
+        </output>
+      </Box>
+    )
+
+  const { width, path } = artwork
+  const captionHeight = caption ? Math.ceil(width * 0.125) : 0
+  const height = width + captionHeight
+  const scale = Math.ceil(1024 / width)
+
+  return (
+    <Box className="qr-preview-stage" data-visual="">
+      <Box key={showingDemo ? "demo" : "generated"} className="qr-preview-art">
+        <svg
+          ref={ref}
+          xmlns="http://www.w3.org/2000/svg"
+          width={width * scale}
+          height={height * scale}
+          viewBox={`0 0 ${width} ${height}`}
+          {...stylex.props(styles.image)}
+        >
+          <title>{showingDemo ? "Demo QR code" : "Generated QR code"}</title>
+          <rect width={width} height={height} fill={light} />
+          <path d={path} fill={dark} />
+          {caption && (
+            <text
+              x={width / 2}
+              y={width + captionHeight * 0.44}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontFamily="monospace"
+              fontSize={width * 0.032}
+              fontWeight="bold"
+              fill={dark}
+            >
+              {caption}
+            </text>
+          )}
+        </svg>
+      </Box>
+    </Box>
   )
 }

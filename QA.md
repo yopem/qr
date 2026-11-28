@@ -782,6 +782,74 @@ owner scope (QA-DASH-02), real data and reuse of CRUD/scan behavior
 (QA-DASH-04), loading and errors (QA-DASH-05), and responsive and accessible
 management plus the existing editor (QA-DASH-06).
 
+## QR Studio homepage and navigation
+
+Coverage: STUDIO-01 covers editor presentation, the demo and exports; STUDIO-02
+covers signed-out navigation and old dynamic links; STUDIO-03 covers signed-in
+navigation and loss of session; STUDIO-04 covers malformed URLs and preview
+contrast. Use the local web origin in README.md or the configured Vite origin at
+`http://localhost:13002` for editor checks. Record the origin, browser, date and
+revision in `docs/qa/studio-v2/report.md`. Keep sensitive session evidence out
+of screenshots.
+
+- [x] STUDIO-01 P1 — See and export a QR code. **Purpose:** Check the real
+      preview and local workflow at 1440×900 and 390×844. **Setup:** Use Chrome
+      with no session. Open `/` from a clean document at each width. **Inputs:**
+      empty URL, then `https://example.org/qr-studio`. **Steps:** 1. Inspect the
+      demo and the disabled exports. 2. Submit the empty URL and check focus and
+      the error. 3. Enter the URL and select Generate QR. 4. Download SVG and
+      PNG. 5. Check keyboard access and rerun under reduced motion.
+      **Expected:** The first view shows the QR preview with no sideways scroll;
+      the demo cannot be exported. Empty input keeps exports disabled and
+      focuses the URL. Valid input produces new artwork and both file formats.
+      Reduced motion leaves all content visible. **Evidence:** Save desktop,
+      mobile and generated screenshots and both exports under
+      `docs/qa/studio-v2/`. **Cleanup:** Close only QA tabs and remove browser
+      copies of the exports. **Status:** Passed in the isolated production
+      build; see `docs/qa/studio-v2/report.md`.
+- [ ] STUDIO-02 P1 — Open account routes as a guest. **Purpose:** Check visible
+      links and the former dynamic entry point. **Setup:** Use local web, Axum
+      and a signed-out browser; enable no production resources. **Inputs:** `/`,
+      `/auth/login`, `/login`, `/dashboard`, `/?mode=dynamic`. **Steps:** 1.
+      Open Studio and select Sign in. 2. Return and select Dashboard. 3. Open
+      the old URL as a direct link. 4. Open `/login`. **Expected:** Studio shows
+      both links and its local editor. Sign in and `/login` lead to
+      `/auth/login`. Dashboard and the old URL lead to the guarded dashboard,
+      then to sign-in. Select Continue with Yopem. Check that the browser
+      reaches `https://auth.yopem.com` without submitting credentials. No
+      dynamic data appears. **Evidence:** Save paths and visible headings to
+      `docs/qa/studio-v2/navigation.txt`. Do not save OAuth query values.
+      **Cleanup:** Close QA tabs. **Status:** Blocked. The built routes and
+      redirects are present, but Vite returned 500 and the running Axum process
+      rejected the Dashboard return path with 400. Restart both shared processes
+      on the current revision before retrying, with approval.
+- [ ] STUDIO-03 P1 — Update navigation with the session. **Purpose:** Check the
+      authenticated header and loss of session. **Setup:** Use an isolated local
+      app and the test issuer account. **Inputs:** `/`, `/dashboard` and
+      `/?mode=dynamic`. **Steps:** 1. Sign in with the test account. 2. Return
+      to Studio. 3. Follow the old URL. 4. Sign out in Dashboard, then return to
+      Studio. **Expected:** The authenticated header highlights Dashboard and
+      does not offer Sign in. The old URL opens Dashboard and does not show a
+      dynamic tab in Studio. After sign-out, Studio offers Sign in again and has
+      no private data. **Evidence:** Save sanitized headings and paths to
+      `docs/qa/studio-v2/navigation.txt`. **Cleanup:** End the test session and
+      close QA tabs. **Status:** Blocked. Complete STUDIO-02 first and use an
+      approved test issuer account.
+- [x] STUDIO-04 P1 — Reject an invalid URL and keep the preview readable.
+      **Purpose:** Check URL validation and light and dark preview states.
+      **Setup:** Use local web in Chrome at `/` with no session. **Inputs:**
+      `https://` and `https://name:pass@example.org`, then
+      `https://example.org/qr-studio`. **Steps:** 1. Submit each invalid URL;
+      check the field error and focus. 2. Submit the valid URL in light mode. 3.
+      Switch to dark mode. Open Content type and choose Text, then generate
+      1,000 `🙂` characters to trigger the capacity message. **Expected:**
+      Invalid URLs do not generate artwork or enable export; valid input
+      generates a QR code. The dark preview keeps the capacity message legible
+      and exports disabled. Keyboard focus stays visible. **Evidence:** Save
+      sanitized screenshots and results under `docs/qa/studio-v2/`. **Cleanup:**
+      Restore theme and close QA tabs. **Status:** Passed in the isolated
+      production build; see `docs/qa/studio-v2/report.md`.
+
 ## QR Studio theme preference
 
 Scope: shared navigation and document (`apps/web/src/routes/__root.tsx`), theme

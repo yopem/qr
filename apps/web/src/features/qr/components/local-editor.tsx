@@ -2,11 +2,11 @@ import type { MouseEvent } from "react"
 
 import * as stylex from "@stylexjs/stylex"
 import { useForm } from "@tanstack/react-form"
+import { ArrowRightIcon, LockKeyholeIcon } from "lucide-react"
 import { useId, useRef, useState } from "react"
 
 import type { PayloadKind } from "@/features/qr/payloads"
 
-import { Box } from "@/components/ui/box"
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -76,15 +76,18 @@ export function LocalEditor() {
   }
 
   return (
-    <Box xstyle={editorStyles.workspace}>
-      <Card render={<section />} aria-labelledby={`${id}-title`}>
-        <CardPanel>
-          <Stack>
-            <Heading id={`${id}-title`}>QR content</Heading>
-            <Text>
-              Generate a QR code on this device without saving or sending its
-              contents.
-            </Text>
+    <Card className="qr-studio-frame">
+      <Card
+        bordered={false}
+        render={<section />}
+        aria-labelledby={`${id}-title`}
+        className="qr-studio-input"
+      >
+        <CardPanel className="qr-studio-form-panel">
+          <Stack className="qr-studio-form-stack">
+            <Heading id={`${id}-title`} className="qr-studio-pane-title">
+              QR content
+            </Heading>
             <Field>
               <FieldLabel htmlFor={`${id}-kind`}>Content type</FieldLabel>
               <Select
@@ -159,17 +162,27 @@ export function LocalEditor() {
                   </form.Field>
                 ),
               )}
-              <Button type="submit" onMouseDown={keepInputFocusUntilSubmit}>
-                Generate QR
+              <Button
+                type="submit"
+                size="lg"
+                className="qr-studio-generate"
+                onMouseDown={keepInputFocusUntilSubmit}
+              >
+                Generate QR <ArrowRightIcon aria-hidden="true" size={17} />
               </Button>
             </form>
+            <Text className="qr-studio-privacy">
+              <LockKeyholeIcon aria-hidden="true" size={15} />
+              Content stays on this device.
+            </Text>
           </Stack>
         </CardPanel>
       </Card>
       <QrPreview
         payload={payload}
+        demoPayload="https://example.org"
         emptyText="Generate a QR code to see it here."
       />
-    </Box>
+    </Card>
   )
 }

@@ -26,13 +26,15 @@ export const websiteUrl = z
   .refine((value) => /^https?:\/\//i.test(value), {
     error: "Enter a full website URL starting with https:// or http://.",
   })
-  .refine(
-    (value) => {
-      const url = new URL(value)
+  .pipe(
+    z.string().refine(
+      (value) => {
+        const { username, password } = new URL(value)
 
-      return !url.username && !url.password
-    },
-    { error: "Do not include a username or password in the URL." },
+        return !username && !password
+      },
+      { error: "Do not include a username or password in the URL." },
+    ),
   )
 
 const email = z
