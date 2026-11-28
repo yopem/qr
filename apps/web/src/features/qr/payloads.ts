@@ -27,6 +27,7 @@ export const websiteUrl = z
   .refine(
     (value) => {
       const url = new URL(value)
+
       return !url.username && !url.password
     },
     { error: "Do not include a username or password in the URL." },
@@ -36,22 +37,26 @@ const email = z
   .string()
   .trim()
   .pipe(z.email({ error: "Enter a valid email address." }))
+
 const phone = z
   .string()
   .trim()
   .regex(/^\+?[0-9]{3,15}$/, {
     error: "Enter 3 to 15 digits. You can start with +.",
   })
+
 const text = z
   .string()
   .min(1, "Enter text.")
   .refine((value) => value.trim().length > 0, {
     error: "Enter text.",
   })
+
 const optionalPhone = z
   .string()
   .trim()
   .pipe(z.union([z.literal(""), phone]))
+
 const optionalEmail = z
   .string()
   .trim()
@@ -72,10 +77,10 @@ export const localFields = {
 
 type LocalFields = typeof localFields
 
-type PayloadField = {
+interface PayloadField {
   name: keyof LocalFields
   label: string
-  schema?: z.ZodType<string>
+  schema?: z.ZodType<string, string>
   control?: "textarea" | "password" | "email" | "tel" | "url"
   maxLength: number
 }
@@ -171,7 +176,7 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
 }
 
 function escapeWifi(value: string) {
-  return value.replace(/[\\;,:\"]/g, "\\$&")
+  return value.replace(/[\\;,:"]/g, "\\$&")
 }
 
 function escapeContact(value: string) {
@@ -194,6 +199,7 @@ export function localPayload(kind: PayloadKind, values: LocalFields) {
       return `WIFI:T:${values.password ? "WPA" : "nopass"};S:${escapeWifi(values.ssid)};${values.password ? `P:${escapeWifi(values.password)};` : ""};`
     case "contact": {
       const name = escapeContact(values.contactName.trim())
+
       return [
         "BEGIN:VCARD",
         "VERSION:3.0",

@@ -15,6 +15,7 @@ export function qrArtwork(payload: string) {
         }
 
         const start = column
+
         do {
           column += 1
         } while (column < modules.size && modules.get(row, column))
@@ -35,8 +36,10 @@ export function qrArtwork(payload: string) {
 function luminance(color: string) {
   const channels = [1, 3, 5].map((start) => {
     const srgb = Number.parseInt(color.slice(start, start + 2), 16) / 255
+
     return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4
   })
+
   return (
     0.2126 * (channels[0] ?? 0) +
     0.7152 * (channels[1] ?? 0) +
@@ -58,6 +61,7 @@ async function pngImage(svg: SVGSVGElement) {
   const width = svg.width.baseVal.value
   const height = svg.height.baseVal.value
   const url = URL.createObjectURL(svgImage(svg))
+
   try {
     const image = new Image()
     image.src = url
@@ -67,6 +71,7 @@ async function pngImage(svg: SVGSVGElement) {
     canvas.width = width
     canvas.height = height
     const context = canvas.getContext("2d")
+
     if (!context) throw new Error("Canvas unavailable")
     context.drawImage(image, 0, 0, canvas.width, canvas.height)
 
