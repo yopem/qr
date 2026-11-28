@@ -781,3 +781,91 @@ Coverage: private route and session lifecycle (QA-DASH-01, QA-DASH-03), server
 owner scope (QA-DASH-02), real data and reuse of CRUD/scan behavior
 (QA-DASH-04), loading and errors (QA-DASH-05), and responsive and accessible
 management plus the existing editor (QA-DASH-06).
+
+## QR Studio theme preference
+
+Scope: shared navigation and document (`apps/web/src/routes/__root.tsx`), theme
+control (`apps/web/src/components/theme-switcher.tsx`), and theme runtime
+(`apps/web/src/themes/`). Applies to anonymous Studio and sign-in visitors and
+signed-in dashboard users. No API, cookie, or account setting changes.
+
+Shared setup: use existing Vite at `http://localhost:13002` with pinned Bun and
+Chrome. Use an isolated browser context or retain and restore the prior
+`yopem-ui-theme` local storage value. Save sanitized evidence under
+`docs/qa/<case-id>/`. Run P1 cases before P2. Dashboard checks need a local
+session or an isolated mock of the existing session contract. If the local
+server is not available, build a disposable copy with `PUBLIC_ORIGIN` set to
+`https://qr.example.com`. Capture the production Nitro fetch handler through
+`srvx` without opening another listener. Serve these responses and the built
+public assets in a page-scoped Chrome route at `https://qr-theme-qa.test`.
+Use `401` on `GET /api/codes` for sign-in and `200` with `[]` for dashboard.
+
+- [x] **QR-THEME-01 (P1): Keyboard selection and route persistence.**
+  - **Purpose:** Check accessible selection and preference across Studio,
+    sign-in, and dashboard.
+  - **Prerequisites:** Shared setup. Start on `/` with no theme preference.
+  - **Inputs:** `Dark`, `Light`; `/`, `/auth/login`, `/dashboard`.
+  - **Steps:** 1. Tab to the Theme control and open it with Enter. 2. Select
+    Dark with arrow keys and Enter. 3. Use the Sign in link, reload `/auth/login`,
+    and check the theme. 4. Open `/dashboard` in a local signed-in session;
+    check the theme, select Light, and return to Studio. 5. Reload `/`.
+  - **Expected:** Trigger has a visible focus ring and accessible Theme name.
+    Options have names and selection state. Focus returns to the trigger.
+    Pages keep the active theme after navigation and reload. The local storage
+    key changes to `dark` or `light`. No auth state changes.
+  - **Evidence:** Save focus, selected option, URLs, and root theme to
+    `docs/qa/QR-THEME-01/browser.json`. Do not save account data.
+  - **Cleanup:** Restore the prior local storage value or close the context.
+  - **Status:** Passed on 2026-11-28 in Chrome with the isolated build. Dark
+    persisted through sign-in reload and the dashboard with a simulated
+    session. Light persisted on return to Studio. No live login was used.
+
+- [x] **QR-THEME-02 (P1): Apply theme before hydration.**
+  - **Purpose:** Check no light frame on a dark reload and allow the bootstrap
+    under the current CSP.
+  - **Prerequisites:** Shared setup. Use Chrome to block app modules only;
+    keep document scripts and CSS enabled.
+  - **Inputs:** `yopem-ui-theme=dark`, then `light`; `/` and `/auth/login`.
+  - **Steps:** 1. Store Dark with the Theme control. 2. Block app modules and
+    reload each route. 3. Inspect the inline head script, CSP nonce, root
+    `data-theme`, computed `color-scheme`, and page background. 4. Repeat
+    with Light. 5. Unblock modules, reload, and inspect hydration messages.
+  - **Expected:** The first styled document uses the saved palette and color
+    scheme with no app modules. The script uses the document CSP nonce.
+    Hydration does not change the palette or report a theme mismatch.
+  - **Evidence:** Save theme, scheme, background, and CSP outcome to
+    `docs/qa/QR-THEME-02/bootstrap.json`; omit the nonce itself.
+  - **Cleanup:** Remove module blocks and restore the prior theme preference.
+  - **Status:** Passed on 2026-11-28 in Chrome with the isolated build. Both
+    palettes and nonce checks passed on both routes with modules blocked. No
+    hydration or CSP errors appeared when the modules loaded again.
+
+- [x] **QR-THEME-03 (P2): Follow the OS and keep the mobile control usable.**
+  - **Purpose:** Check System, explicit override, and mobile header fit.
+  - **Prerequisites:** Shared setup. Chrome can emulate `prefers-color-scheme`
+    and a 320 CSS pixel viewport.
+  - **Inputs:** `system`, `dark`, `light`, and invalid saved `other`.
+  - **Steps:** 1. Select System and alternate OS emulation from light to dark
+    and back without reloading. 2. Select Dark, switch the OS to light, and
+    reload; then select System again. 3. Set the key to `other`, reload, and
+    check fallback. 4. Set a 320 pixel viewport, open the picker, and check
+    Escape, focus return, visible icon, and header overflow.
+  - **Expected:** System tracks the OS; explicit Dark ignores OS changes.
+    Invalid storage falls back to System. Picker remains visible and usable
+    with no horizontal page overflow. Escape does not change the preference.
+  - **Evidence:** Save mode, media values, responsive dimensions, and focus
+    results to `docs/qa/QR-THEME-03/browser.json`.
+  - **Cleanup:** Restore media, viewport, and local storage settings.
+  - **Status:** Passed on 2026-11-28 in Chrome with the isolated build. System
+    tracked both OS values, explicit Dark overrode the OS, and an invalid
+    value fell back to System. At 320 px, the header and page had no horizontal
+    overflow. Escape kept the selection and returned focus.
+
+Coverage: named keyboard control and persistence → QR-THEME-01; early paint,
+CSP, and hydration → QR-THEME-02; live system changes, fallback, and narrow
+navigation → QR-THEME-03. API and data integrity are not applicable because
+only a browser display preference changes.
+
+Tested revision: base `4ffb7c3` plus the shared worktree snapshot. Tested blob
+IDs: root `71a0f86`, picker `48e53c6`, runtime `a729111`, bootstrap `82084f0`,
+and stylesheet `ecbb0c8`. See the evidence paths above.

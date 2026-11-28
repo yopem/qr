@@ -7,7 +7,7 @@ import type { ReactNode } from "react"
 
 import { CSPProvider } from "@base-ui/react/csp-provider"
 import * as stylex from "@stylexjs/stylex"
-import { QueryClientProvider } from "@tanstack/react-query"
+import { QueryClientProvider, useQuery } from "@tanstack/react-query"
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -17,21 +17,26 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router"
-import { QrCodeIcon } from "lucide-react"
+import { ArrowUpRightIcon, QrCodeIcon } from "lucide-react"
 
 import { AnalyticsPreference } from "@/components/analytics-preference"
+import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Button } from "@/components/ui/button"
 import { Container } from "@/components/ui/container"
 import { Heading } from "@/components/ui/heading"
-import { HStack } from "@/components/ui/hstack"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
 import { ToastProvider } from "@/components/ui/toast"
 import { editorStyles } from "@/features/qr/components/editor-layout"
 import { canonicalHome } from "@/lib/metadata"
 import { rootStyles, tokens } from "@/styles/tokens.stylex"
+import { rootThemeProps, ThemeScript } from "@/themes/theme"
+
+import { loginSessionQuery } from "./login/-queries"
 
 const title = "Yopem QR — QR code generator"
+
+const studioLinkOptions = { exact: true }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -68,49 +73,49 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 )
 
 export function RootContent() {
-  const { queryClient } = Route.useRouteContext()
-
   return (
-    <QueryClientProvider client={queryClient}>
-      <ToastProvider>
-        <Outlet />
-      </ToastProvider>
-    </QueryClientProvider>
+    <ToastProvider>
+      <Outlet />
+    </ToastProvider>
   )
 }
 
 export function RootDocument({ children }: { children: ReactNode }) {
-  const nonce = useRouter().options.ssr?.nonce
+  const router = useRouter()
+
+  const nonce = router.options.ssr?.nonce
 
   const isLogin = useRouterState({
     select: (state) => state.matches.at(-1)?.routeId === "/auth/login/",
   })
 
   return (
-    <html lang="en" data-type="software" {...stylex.props(rootStyles.html)}>
+    <html
+      lang="en"
+      data-type="software"
+      data-theme="light"
+      suppressHydrationWarning
+      {...rootThemeProps}
+      className={`m-enter ${rootThemeProps.className ?? ""}`}
+    >
       <head>
+        <ThemeScript nonce={nonce} />
         <HeadContent />
       </head>
       <body {...stylex.props(rootStyles.body)}>
         <CSPProvider nonce={nonce}>
-          {!isLogin && (
-            <>
-              <a href="#page-content" {...stylex.props(styles.skipLink)}>
-                Skip to content
-              </a>
-              <header className="qr-shell-header">
-                <Container xstyle={editorStyles.shell} className="wrap">
-                  <HStack className="qr-wordmark">
-                    <QrCodeIcon aria-hidden="true" size={20} />
-                    Yopem QR
-                  </HStack>
-                </Container>
-              </header>
-            </>
-          )}
-          <main id="page-content" tabIndex={-1}>
-            {children}
-          </main>
+          <QueryClientProvider client={router.options.context.queryClient}>
+            {isLogin ? (
+              <div {...stylex.props(styles.loginTheme)}>
+                <ThemeSwitcher />
+              </div>
+            ) : (
+              <StudioNavigation />
+            )}
+            <main id="page-content" tabIndex={-1}>
+              {children}
+            </main>
+          </QueryClientProvider>
           <footer className="qr-shell-footer" hidden={isLogin}>
             <Container xstyle={editorStyles.shell} className="wrap">
               <AnalyticsPreference />
@@ -126,6 +131,56 @@ export function RootDocument({ children }: { children: ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+export function StudioNavigation() {
+  const { data, isSuccess } = useQuery({
+    ...loginSessionQuery,
+    refetchOnWindowFocus: true,
+  })
+
+  const signedIn = isSuccess && data
+
+  return (
+    <header className="qr-shell-header">
+      <Container xstyle={editorStyles.shell} className="wrap">
+        <a href="#page-content" {...stylex.props(styles.skipLink)}>
+          Skip to content
+        </a>
+        <nav aria-label="Main navigation" className="qr-shell-nav">
+          <Link
+            to="/"
+            activeOptions={studioLinkOptions}
+            className="qr-wordmark"
+          >
+            <span className="qr-wordmark-icon">
+              <QrCodeIcon aria-hidden="true" size={19} />
+            </span>
+            QR Studio
+          </Link>
+          <div className="qr-shell-actions">
+            {!signedIn && (
+              <Button
+                size="sm"
+                variant="ghost"
+                render={<Link to="/auth/login" />}
+              >
+                Sign in
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant={signedIn ? "default" : "outline"}
+              render={<Link to="/dashboard" />}
+            >
+              Dashboard <ArrowUpRightIcon aria-hidden="true" size={15} />
+            </Button>
+            <ThemeSwitcher />
+          </div>
+        </nav>
+      </Container>
+    </header>
   )
 }
 
@@ -170,6 +225,11 @@ export function RouteFeedback({
 const styles = stylex.create({
   feedback: {
     paddingBlock: "3rem",
+  },
+  loginTheme: {
+    position: "absolute",
+    insetBlockStart: 16,
+    insetInlineEnd: 16,
   },
   skipLink: {
     position: "fixed",
