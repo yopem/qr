@@ -21,3 +21,63 @@ Status: pending. No runtime checks have run. Run P0 before P1 and P2. Use the re
 - [ ] QA-012 P2 — Offline fallback. In a clean profile (1) load the studio online, (2) wait for the service worker, (3) disconnect and navigate. Expect the documented offline page and no cached private API or account data. Save a sanitized cache inventory. Clear site data and reconnect. Status: pending.
 
 Coverage: authentication QA-001–002; ownership and CSRF QA-003–004; URL safety QA-005; dynamic codes and analytics QA-006–007; URL formats QA-008; Wi-Fi QA-009; vCard QA-010; colors, branding and exports QA-011; PWA QA-012. Reconcile exact controls, public formats, HTTP statuses, prerequisites and deployment checks with the finished implementation before QA execution.
+
+## Web workspace and document shell
+
+Status: pending. Run only on approval. From root, use Bun
+`1.4.6-canary.1+3f3202e42` and a separate browser profile. Use
+`http://localhost:3000` for development and a local HTTPS proxy with a trusted
+certificate for production checks. Use `bun install --frozen-lockfile`. Save
+sanitized evidence in ignored `docs/qa/web/`. Stop only processes started for
+this pass. Clear storage and unregister the worker on the QA origin after use.
+
+- [ ] **QR-WEB-01 (P1): Build and document.** Purpose: verify Bun SSR, CSS
+  extraction, and accessible shell. Prerequisites: shared setup and editor
+  route. Inputs: `/` and `/missing-qa-page`. Steps: (1) Run `bun run build`
+  and `bun run --filter @qr/web start` from root; set `PUBLIC_ORIGIN` to the QA
+  HTTPS origin before building. (2) Open both paths in Playwriter; inspect
+  console and HTML response. (3) On `/`, use Tab, then Enter on the skip link.
+  Expected: SSR sends page content, styles apply during hydration, missing
+  route shows a 404 and a home link, and skip link moves focus to main.
+  Evidence: `01-shell.txt` and `01-focus.png`. Cleanup: shared. Status: pending.
+- [ ] **QR-WEB-02 (P1): Install, offline, and update.** Purpose: verify PWA
+  manifest, navigation fallback, and user-controlled updates. Prerequisites:
+  01 and an empty QA browser profile. Inputs: `/`, `/manifest.webmanifest`,
+  `/sw.js`. Steps: (1) Open `/` online; inspect the manifest, install status,
+  and worker response headers. (2) After the worker controls the tab, go
+  offline and reload. (3) Go online, build a second revision with a changed
+  public asset, restart SSR, then reload and accept the update prompt.
+  Expected: 192/512 and maskable icons load; worker has `no-cache` and root
+  scope; offline page loads; update waits for consent and removes old caches.
+  Evidence: `02-pwa.txt` and `02-offline.png`. Cleanup: shared. Status: pending.
+- [ ] **QR-WEB-03 (P0): Backend routing and cache exclusion.** Purpose: keep
+  API and protected responses out of frontend and precache. Prerequisites:
+  isolated Axum from QR-API-01, dev origin, then 01 with same-origin proxy.
+  Inputs: `/health`, `/api/unknown`, `/auth/unknown`, `/r/qa-missing`,
+  `/openapi.json`. Steps: (1) Request each path through the web origin with
+  `curl -i`. (2) Inspect production Cache Storage after the requests. (3) Go
+  offline and repeat as browser navigations. Expected: `/health` returns 200,
+  backend paths never return SSR or offline HTML, and none enter Cache Storage.
+  Evidence: `03-backend.txt` and `03-cache.png`. Cleanup: shared. Status: pending.
+- [ ] **QR-WEB-04 (P0): Analytics consent and privacy.** Purpose: block GA
+  until consent and exclude user input from both providers. Prerequisites:
+  01, isolated GA and Umami properties and their public env values. Inputs:
+  `/?qa=private-marker` and QR content `example-private-text`. Steps: (1) With
+  analytics disabled, open the URL. (2) Rebuild with analytics enabled; open
+  it in a clean profile and edit the QR input. (3) Select analytics opt-in,
+  reload, then opt out and reload. Expected: no provider requests in step 1;
+  only Umami before opt-in; GA after opt-in; GA stops after opt-out; neither
+  provider receives the query marker or QR text. Evidence: `04-analytics.txt`
+  with sanitized request-field names and counts. Cleanup: shared. Status: pending.
+- [ ] **QR-WEB-05 (P2): Search metadata.** Purpose: index only the production
+  public page. Prerequisites: dev origin and 01. Inputs: `/`, `/robots.txt`,
+  `/sitemap.xml`, `/missing-qa-page`. Steps: (1) Use `curl -i` for each path
+  on both origins. (2) Inspect HTML title, description, canonical, Open Graph,
+  and Twitter tags on `/`. Expected: production sitemap lists only the
+  canonical home URL; development excludes crawlers and has no canonical;
+  unknown paths are not indexed. Evidence: `05-discovery.txt`. Cleanup:
+  shared. Status: pending.
+
+Coverage: build and accessibility 01; install and recovery 02; proxy and
+cache isolation 03; analytics consent and privacy 04; SEO 05. Editor input and
+API data workflows have separate cases. Payments are not used by this shell.
