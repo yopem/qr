@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react"
+
 import * as stylex from "@stylexjs/stylex"
 import { useForm } from "@tanstack/react-form"
 import { useId, useRef, useState } from "react"
@@ -21,6 +23,17 @@ import {
 
 import { editorStyles } from "./editor-layout"
 import { QrPreview } from "./qr-preview"
+
+function keepInputFocusUntilSubmit(event: MouseEvent<HTMLButtonElement>) {
+  if (event.button !== 0) return
+
+  const button = event.currentTarget
+  const focused = button.ownerDocument.activeElement
+
+  // Blur feedback can move the button before the click ends.
+  if (focused?.matches("input, textarea") && button.form?.contains(focused))
+    event.preventDefault()
+}
 
 export function LocalEditor() {
   const id = useId()
@@ -142,7 +155,9 @@ export function LocalEditor() {
                   </form.Field>
                 ),
               )}
-              <Button type="submit">Generate QR</Button>
+              <Button type="submit" onMouseDown={keepInputFocusUntilSubmit}>
+                Generate QR
+              </Button>
             </form>
           </Stack>
         </CardPanel>
