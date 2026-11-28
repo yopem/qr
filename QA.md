@@ -94,7 +94,8 @@ or deployment until the target and QA scope have approval.
       readiness return 200; OpenAPI returns JSON; code list returns 401; missing
       API and redirect paths return 404, not SSR HTML. Authorization redirects
       to the issuer with the HTTPS preview `/auth/callback` even with the
-      supplied header; only Caddy publishes ports. Evidence: `routing.txt` with
+      supplied header; only Caddy publishes ports. Caddy sends API requests to
+      `api:18002` and web requests to `web:13002`. Evidence: `routing.txt` with
       statuses, content types, sanitized redirect scheme/host/path and published
       ports. Cleanup: stop only the preview stack; preserve its volumes until
       the operator confirms removal. Status: pending.
@@ -103,12 +104,12 @@ or deployment until the target and QA scope have approval.
       API port. Prerequisites: local setup from README, migrated isolated
       database, and issuer callback approval for localhost. Inputs: `/health`,
       `/api/codes`, account A, `Proxy QA`, and `https://example.org/proxy`.
-      Steps: (1) Request `/health` and `/api/codes` at `http://localhost:3000`
+      Steps: (1) Request `/health` and `/api/codes` at `http://localhost:13002`
       while signed out. (2) Sign in from the studio and create the named dynamic
       code. (3) Open its `/r/` link without following the redirect. Expected:
-      health 200 and anonymous list 401; sign-in returns to localhost:3000;
+      health 200 and anonymous list 401; sign-in returns to localhost:13002;
       create succeeds with a same-origin request; link returns a 307 to the
-      input URL. No browser API requests use port 4000. Evidence:
+      input URL. No browser API requests use port 18002. Evidence:
       `dev-proxy.txt` with sanitized statuses, request origins and redirect
       destination. Cleanup: delete the code and stop only processes started for
       this case. Status: pending.
@@ -129,23 +130,35 @@ or deployment until the target and QA scope have approval.
       local Podman uses a private port and retains the database volume.
       Prerequisites: rootless Podman with `podman-compose` 1.6.0, the local
       setup in `README.md`, and an isolated QR database that no app is using.
-      Inputs: `LOCAL_POSTGRES_PORT=5433`, a matching `DATABASE_URL`, and the
-      existing local password. Steps from the repository root: (1) Run the
-      Podman start and status commands in `README.md`; record the container and
-      volume names. (2) Run the documented Podman stop and start commands. (3)
-      Repeat the status and readiness commands. Expected: PostgreSQL accepts
-      connections, only `127.0.0.1:5433` is published, and the same container
-      and named volume remain. Evidence: `postgres-restart.txt` with status,
-      port, volume name, and readiness output. Do not record credentials.
-      Cleanup: stop only the QR database started for this case; keep the volume.
-      Status: pending.
+      Inputs: `DATABASE_URL` for the isolated `qr` database on loopback
+      port 5433. Steps from the repository root: (1) Run the Podman start and
+      status commands in `README.md`; record the container ID and volume name.
+      (2) Run the documented Podman stop and start commands. (3) Repeat the
+      status and readiness commands. Expected: PostgreSQL accepts connections,
+      only `127.0.0.1:5433` is published, and the same container and named
+      volume remain. Evidence: `postgres-restart.txt` with status, port,
+      container ID, volume name, and readiness output. Do not record
+      credentials. Cleanup: stop only the QR database started for this case;
+      keep the volume. Status: pending.
+
+- [ ] **QR-DEPLOY-05 (P0): Reject unsafe bootstrap URLs.** Purpose: prevent
+      local bootstrap from using an external database URL or incomplete
+      credentials. Prerequisites: pinned Bun and a rootless Podman test host.
+      Inputs: empty URL, `postgresql://qr:example@192.0.2.1:5433/qr`, and
+      `postgresql://qr@127.0.0.1:5433/qr`. Steps from the repository root: (1)
+      Record container IDs with `podman ps -a --format '{{.ID}}'`. (2) Run
+      `DATABASE_URL='<input>' bun run db:local` for each input. (3) Repeat the
+      container ID listing. Expected: each run exits nonzero with a generic
+      `DATABASE_URL` error and no credential values; container IDs do not
+      change. Evidence: `postgres-invalid.txt` with sanitized output, exit
+      codes, and the before and after IDs. Cleanup: none. Status: pending.
 
 Deployment coverage: production HTTPS, path routing and service exposure
 (QR-DEPLOY-01); development path routing, cookies and write Origin
 (QR-DEPLOY-02); image compatibility, SSR, and static assets (QR-DEPLOY-03);
-rootless PostgreSQL setup and restart (QR-DEPLOY-04). QA-001–007 cover
-application behavior; QA-012 covers offline behavior. No live release or
-rollback is part of this preview plan.
+rootless PostgreSQL setup and restart (QR-DEPLOY-04); bootstrap URL validation
+(QR-DEPLOY-05). QA-001–007 cover application behavior; QA-012 covers offline
+behavior. No live release or rollback is part of this preview plan.
 
 Coverage: authentication QA-001–002; ownership and CSRF QA-003–004; URL safety
 QA-005; dynamic codes and analytics QA-006–007; URL formats QA-008; Wi-Fi
@@ -157,7 +170,7 @@ checks with the finished implementation before QA execution.
 
 Status: pending. Run only on approval. From root, use Bun
 `1.4.6-canary.1+3f3202e42` and a separate browser profile. Use
-`http://localhost:3000` for development and a local HTTPS proxy with a trusted
+`http://localhost:13002` for development and a local HTTPS proxy with a trusted
 certificate for production checks. Use `bun install --frozen-lockfile`. Save
 sanitized evidence in ignored `docs/qa/web/`. Stop only processes started for
 this pass. Clear storage and unregister the worker on the QA origin after use.
@@ -221,11 +234,11 @@ data workflows have separate cases. Payments are not used by this shell.
 
 Run only with approval on isolated PostgreSQL. Use Rust 1.97.1, `curl` and setup
 in `README.md` from repository root. Set `PUBLIC_ORIGIN` to
-`http://localhost:3000` and `API_BIND` to `127.0.0.1:4000`. Use two issuer test
-accounts, A and B, and a fresh `AUTH_SESSION_KEY`. Use the public origin for all
-requests. Save sanitized evidence under `docs/qa/backend/`; omit OAuth codes,
-tokens, cookie values and secrets. Stop only processes started for QA and remove
-only isolated data on completion. Run 01 first, then P0 before P1.
+`http://localhost:13002` and `API_BIND` to `127.0.0.1:18002`. Use two issuer
+test accounts, A and B, and a fresh `AUTH_SESSION_KEY`. Use the public origin
+for all requests. Save sanitized evidence under `docs/qa/backend/`; omit OAuth
+codes, tokens, cookie values and secrets. Stop only processes started for QA and
+remove only isolated data on completion. Run 01 first, then P0 before P1.
 
 - [ ] **QR-API-01 (P1): Migration and readiness.** Purpose: verify migration
       history and health. Prerequisites: isolated empty PostgreSQL. Inputs:
@@ -439,7 +452,7 @@ deployment and payment behavior are outside the editor change.
   - Purpose: verify the generated client keeps dynamic QR data on the web origin
     and does not reuse cached responses or retry writes.
   - Prerequisites: editor setup above, isolated account A, and browser Network
-    tools on `http://localhost:3000`. Run this case before QR-CONTRACT-01.
+    tools on `http://localhost:13002`. Run this case before QR-CONTRACT-01.
   - Inputs: name `Contract QA`, destination `https://example.org/first`, then
     `https://example.org/second`.
   - Steps: (1) Sign in, open Dynamic codes at `/?mode=dynamic`, and create,
