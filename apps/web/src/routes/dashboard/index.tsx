@@ -1,7 +1,7 @@
 import { createBrowserApiClient } from "@qr/api/client"
 import * as stylex from "@stylexjs/stylex"
-import { useMutation } from "@tanstack/react-query"
-import { createFileRoute, redirect } from "@tanstack/react-router"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { createFileRoute, Navigate } from "@tanstack/react-router"
 import { LogOutIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -25,24 +25,6 @@ const styles = stylex.create({
 export const Route = createFileRoute("/dashboard/")({
   // Keep session checks and owner data out of server-rendered HTML.
   ssr: false,
-  beforeLoad: async ({ context, preload }) => {
-    if (preload) return
-
-    try {
-      await context.queryClient.fetchQuery({
-        ...dynamicCodesQuery,
-        networkMode: "always",
-      })
-    } catch (error) {
-      if (error instanceof CodesRequestError && error.status === 401)
-        return redirect({
-          to: "/auth/login",
-          replace: true,
-          reloadDocument: true,
-        })
-      throw error
-    }
-  },
   head: () => ({
     meta: [
       { title: "Dashboard — Yopem QR" },
@@ -50,7 +32,6 @@ export const Route = createFileRoute("/dashboard/")({
     ],
   }),
   pendingComponent: DashboardPending,
-  errorComponent: DashboardError,
   component: Dashboard,
 })
 
@@ -61,6 +42,12 @@ async function endSession() {
 }
 
 export function Dashboard() {
+  const codes = useQuery({
+    ...dynamicCodesQuery,
+    networkMode: "always",
+    refetchOnMount: "always",
+  })
+
   const { mutate, isPending, isError } = useMutation({
     mutationFn: endSession,
     networkMode: "always",
@@ -69,6 +56,19 @@ export function Dashboard() {
       window.location.replace("/auth/login")
     },
   })
+
+  function retryCodes() {
+    void codes.refetch()
+  }
+
+  // Wait for this visit's session check before showing cached owner data.
+  if (!codes.isFetchedAfterMount || (codes.isError && codes.isFetching))
+    return <DashboardPending />
+
+  if (codes.error instanceof CodesRequestError && codes.error.status === 401)
+    return <Navigate to="/auth/login" replace reloadDocument />
+
+  if (!codes.isSuccess) return <DashboardError onRetry={retryCodes} />
 
   return (
     <Container xstyle={[editorStyles.shell, styles.page]}>
@@ -90,7 +90,7 @@ export function Dashboard() {
           </Button>
         </Wrap>
         {isError && <Text role="alert">Could not sign out. Try again.</Text>}
-        <DynamicEditor dashboard />
+        <DynamicEditor query={codes} />
       </Stack>
     </Container>
   )
@@ -107,22 +107,18 @@ export function DashboardPending() {
   )
 }
 
-export function DashboardError() {
+export function DashboardError({ onRetry }: { onRetry: () => void }) {
   return (
     <Container xstyle={[editorStyles.shell, styles.page]}>
       <Stack>
         <Heading render={<h1>Dashboard</h1>} />
         <Text role="alert">Could not open your dashboard. Try again.</Text>
         <Wrap>
-          <Button variant="outline" onClick={reloadDashboard}>
+          <Button variant="outline" onClick={onRetry}>
             Retry
           </Button>
         </Wrap>
       </Stack>
     </Container>
   )
-}
-
-function reloadDashboard() {
-  window.location.reload()
 }

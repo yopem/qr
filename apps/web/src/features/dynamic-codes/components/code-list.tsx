@@ -10,7 +10,6 @@ import { Separator } from "@/components/ui/separator"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
 import { Wrap } from "@/components/ui/wrap"
-import { codesErrorMessage } from "@/features/dynamic-codes/queries"
 import { editorStyles } from "@/features/qr/components/editor-layout"
 
 const styles = stylex.create({
@@ -66,25 +65,15 @@ export function CodeSummary({ codes }: { codes: DynamicCode[] }) {
 export function CodeListStatus({
   loading,
   notice,
-  error,
   empty,
 }: {
   loading: boolean
   notice: string
-  error: Error | null
   empty: boolean
 }) {
   return (
     <>
       <output>{notice || (loading ? "Loading codes…" : "")}</output>
-      {error && (
-        <Text role="alert">
-          {codesErrorMessage(
-            error,
-            "Could not load codes. Refresh codes to try again.",
-          )}
-        </Text>
-      )}
       {empty && (
         <Text>
           No dynamic codes yet. Choose New code to save a QR code with an
