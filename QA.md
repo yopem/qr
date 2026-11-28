@@ -125,11 +125,27 @@ or deployment until the target and QA scope have approval.
       `build-and-assets.txt` with successful build steps, statuses and headers.
       Cleanup: same as QR-DEPLOY-01. Status: pending.
 
+- [ ] **QR-DEPLOY-04 (P1): Rootless PostgreSQL restart.** Purpose: check that
+      local Podman uses a private port and retains the database volume.
+      Prerequisites: rootless Podman with `podman-compose` 1.6.0, the local
+      setup in `README.md`, and an isolated QR database that no app is using.
+      Inputs: `LOCAL_POSTGRES_PORT=5433`, a matching `DATABASE_URL`, and the
+      existing local password. Steps from the repository root: (1) Run the
+      Podman start and status commands in `README.md`; record the container and
+      volume names. (2) Run the documented Podman stop and start commands. (3)
+      Repeat the status and readiness commands. Expected: PostgreSQL accepts
+      connections, only `127.0.0.1:5433` is published, and the same container
+      and named volume remain. Evidence: `postgres-restart.txt` with status,
+      port, volume name, and readiness output. Do not record credentials.
+      Cleanup: stop only the QR database started for this case; keep the volume.
+      Status: pending.
+
 Deployment coverage: production HTTPS, path routing and service exposure
 (QR-DEPLOY-01); development path routing, cookies and write Origin
-(QR-DEPLOY-02); image compatibility, SSR, and static assets (QR-DEPLOY-03).
-QA-001–007 cover application behavior; QA-012 covers offline behavior. No live
-release or rollback is part of this preview plan.
+(QR-DEPLOY-02); image compatibility, SSR, and static assets (QR-DEPLOY-03);
+rootless PostgreSQL setup and restart (QR-DEPLOY-04). QA-001–007 cover
+application behavior; QA-012 covers offline behavior. No live release or
+rollback is part of this preview plan.
 
 Coverage: authentication QA-001–002; ownership and CSRF QA-003–004; URL safety
 QA-005; dynamic codes and analytics QA-006–007; URL formats QA-008; Wi-Fi
@@ -350,5 +366,52 @@ browser/HTTP work require QA approval.
 
 Coverage: payloads/privacy 01; branding/export/validation 02; auth/isolation 03;
 CRUD, redirect identity, scan counts, delete confirmation 04; recovery and
-accessible layout 05. PWA, deployment and payment behavior are outside this
-change.
+accessible layout 05. PWA, deployment and payment behavior are outside the
+editor change.
+
+### Generated QR contract
+
+- [ ] **QR-CONTRACT-01 (P1): Offline generation and drift.** Status: pending.
+  - Purpose: check that the committed browser declaration matches the Rust
+    contract and that drift fails without rewriting the file.
+  - Prerequisites: disposable checkout, frozen Bun dependencies, pinned Bun and
+    Rust from `README.md` and `rust-toolchain.toml`, and cached locked Cargo
+    dependencies. No app configuration or running services are necessary.
+  - Inputs: `packages/api/src/schema.gen.d.ts`; use `// QA drift` as the edit.
+  - Steps from the repository root: (1) Run `bun run openapi:generate`, then
+    `bun run openapi:check`. (2) Append the edit to the declaration, then run
+    `bun run openapi:check`. (3) Run `bun run openapi:generate` again.
+  - Expected: step 1 passes with no Git diff. Step 2 fails with a regeneration
+    instruction and leaves the edit in place. Step 3 restores the tracked bytes.
+    The declaration includes list 200, create 201, edit 200, and delete 204 for
+    `/api/codes` and `/api/codes/{id}`.
+  - Evidence: save output, exit codes, and the final diff for the declaration to
+    `docs/qa/qr-contract/01-drift.txt`. Inspect all three results.
+  - Cleanup: remove the disposable checkout.
+- [ ] **QR-CONTRACT-02 (P0): Same-origin browser transport.** Status: pending.
+  - Purpose: verify the generated client keeps dynamic QR data on the web origin
+    and does not reuse cached responses or retry writes.
+  - Prerequisites: editor setup above, isolated account A, and browser Network
+    tools on `http://localhost:3000`. Run this case before QR-CONTRACT-01.
+  - Inputs: name `Contract QA`, destination `https://example.org/first`, then
+    `https://example.org/second`.
+  - Steps: (1) Sign in, open Dynamic codes at `/?mode=dynamic`, and create,
+    update, refresh, and delete the record. (2) Select a slow network profile
+    and leave Dynamic codes while a list request is in flight. (3) With an
+    isolated proxy that can delay API responses, delay a list response for more
+    than 30 seconds and keep Dynamic codes open.
+  - Expected: same-origin list/create/edit/delete return 200/201/200/204; writes
+    carry the browser's matching `Origin` and reach only Axum through the web
+    origin. The list reflects edits and excludes deleted records. No `/api`
+    response or `/r` redirect comes from the service-worker cache. The in-flight
+    list cancels on navigation; the delayed list times out with retry feedback.
+    No writes retry automatically.
+  - Evidence: save statuses, request names, cache and cancellation outcomes, and
+    retry UI to `docs/qa/qr-contract/02-transport.txt`. Do not save cookies,
+    tokens, or raw HAR files.
+  - Cleanup: delete any remaining QA code, remove the delay, and reset network
+    settings.
+
+Coverage: offline spec and type drift QR-CONTRACT-01 and QR-API-06; same-origin
+transport QR-CONTRACT-02 and QR-API-04; CRUD QR-EDITOR-04; error recovery
+QR-EDITOR-05. No changes to sessions, routes, or deployment configuration.
