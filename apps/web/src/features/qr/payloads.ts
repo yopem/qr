@@ -12,6 +12,8 @@ export const payloadKinds = [
 
 export type PayloadKind = (typeof payloadKinds)[number]["value"]
 
+const longContent = z.string().max(4096, "Enter 4096 characters or fewer.")
+
 export const websiteUrl = z
   .string()
   .trim()
@@ -90,7 +92,7 @@ interface PayloadField {
   label: string
   validators?: ReturnType<typeof validateOnBlurAndSubmit>
   control?: "textarea" | "password" | "email" | "tel" | "url"
-  maxLength: number
+  maxLength?: number
 }
 
 export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
@@ -98,18 +100,16 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "url",
       label: "Website URL",
-      validators: validateOnBlurAndSubmit(websiteUrl),
+      validators: validateOnBlurAndSubmit(longContent.pipe(websiteUrl)),
       control: "url",
-      maxLength: 4096,
     },
   ],
   text: [
     {
       name: "text",
       label: "Text",
-      validators: textValidators,
+      validators: validateOnBlurAndSubmit(longContent.pipe(text)),
       control: "textarea",
-      maxLength: 4096,
     },
   ],
   email: [
@@ -141,8 +141,8 @@ export const fieldsByKind: Record<PayloadKind, readonly PayloadField[]> = {
     {
       name: "message",
       label: "Message (optional)",
+      validators: validateOnBlurAndSubmit(longContent),
       control: "textarea",
-      maxLength: 4096,
     },
   ],
   wifi: [

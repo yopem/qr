@@ -4,7 +4,7 @@ export const editorStyles = stylex.create({
   form: {
     display: "grid",
     gap: "1rem",
-    justifyItems: "start",
+    gridTemplateColumns: "minmax(0, 1fr)",
   },
   field: {
     display: "grid",
