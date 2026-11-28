@@ -141,7 +141,7 @@ or deployment until the target and QA scope have approval.
       credentials. Cleanup: stop only the QR database started for this case;
       keep the volume. Status: pending.
 
-- [ ] **QR-DEPLOY-05 (P0): Reject unsafe bootstrap URLs.** Purpose: prevent
+- [x] **QR-DEPLOY-05 (P0): Reject unsafe bootstrap URLs.** Purpose: prevent
       local bootstrap from using an external database URL or incomplete
       credentials. Prerequisites: pinned Bun and a rootless Podman test host.
       Inputs: empty URL, `postgresql://qr:example@192.0.2.1:5433/qr`, and
@@ -150,8 +150,8 @@ or deployment until the target and QA scope have approval.
       `DATABASE_URL='<input>' bun run db:local` for each input. (3) Repeat the
       container ID listing. Expected: each run exits nonzero with a generic
       `DATABASE_URL` error and no credential values; container IDs do not
-      change. Evidence: `postgres-invalid.txt` with sanitized output, exit
-      codes, and the before and after IDs. Cleanup: none. Status: pending.
+      change. Evidence: `docs/qa/deploy/postgres-invalid.txt` records all three
+      nonzero exits and matching container IDs. Cleanup: none. Status: passed.
 
 Deployment coverage: production HTTPS, path routing and service exposure
 (QR-DEPLOY-01); development path routing, cookies and write Origin
