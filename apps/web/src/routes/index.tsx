@@ -63,18 +63,19 @@ export function QrStudio() {
       className="hero qr-studio"
     >
       <Container xstyle={editorStyles.shell} className="wrap">
-        <Box render={<header />} className="hero-text qr-studio-intro">
-          <Heading
-            id="qr-title"
-            render={<h1>QR code studio</h1>}
-            className="qr-studio-title"
-          />
-          <Text className="qr-studio-description">
-            Make QR codes for 7 content types, including links, Wi-Fi, and
-            contacts.
-          </Text>
-        </Box>
-        <LocalEditor />
+        <LocalEditor>
+          <Box render={<header />} className="hero-text qr-studio-intro">
+            <Heading
+              id="qr-title"
+              render={<h1>Create a QR code</h1>}
+              className="qr-page-title qr-studio-title"
+            />
+            <Text className="qr-studio-description" tone="muted">
+              Make QR codes for 7 content types, including links, Wi-Fi, and
+              contacts.
+            </Text>
+          </Box>
+        </LocalEditor>
       </Container>
     </Box>
   )

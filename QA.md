@@ -944,3 +944,70 @@ a browser display preference changes.
 Tested revision: base `4ffb7c3` plus the shared worktree snapshot. Tested blob
 IDs: root `71a0f86`, picker `48e53c6`, runtime `a729111`, bootstrap `82084f0`,
 and stylesheet `ecbb0c8`. See the evidence paths above.
+
+## Web app redesign
+
+Shared setup: From the repo root, follow README.md for the pinned Bun and local
+services. Open `http://localhost:13002` in Chrome. Use only local data and an
+approved test issuer account. Save evidence in `docs/qa/app-redesign/`. Run
+P1 cases in order, then the P2 case. Visual work changes the document shell,
+Studio and QR preview, Dashboard and its code list, and dedicated sign-in.
+No API or data contract changes. REDESIGN-01 covers Studio and exports;
+REDESIGN-02 covers navigation and sign-in; REDESIGN-03 covers private codes;
+REDESIGN-04 covers responsive layouts, motion, and themes.
+
+- [ ] REDESIGN-01 P1 — Create and export a local QR code. **Purpose:** Check
+      the split editor and print reveal. **Prerequisites:** Guest Studio.
+      **Inputs:** Empty Website URL, then `https://example.org/redesign`.
+      **Steps:** 1. Open `/` and inspect the demo and export buttons.
+      2. Submit the empty form with Generate QR code. 3. Enter the URL and
+      submit. 4. Select Download SVG, then Download PNG. **Expected:** The
+      form reports the missing URL and focuses it. A valid URL moves focus
+      to QR preview, changes the demo to Your code, and enables both
+      exports. Scan either export and confirm the URL. **Evidence:** Save
+      `studio.png`, `studio.svg`, and `studio-export.png` under the shared
+      evidence path. **Cleanup:** Close the tab and remove browser copies of
+      the downloads. **Status:** Pending.
+- [ ] REDESIGN-02 P1 — Reach sign-in and return to Studio. **Purpose:** Check
+      guest navigation and the OAuth link after the layout change.
+      **Prerequisites:** Guest browser, local web and Axum. **Inputs:** `/`,
+      `/dashboard`, `/login`, and `/?mode=dynamic`. **Steps:** 1. Tab from the
+      top of Studio to Skip to content; press Enter. 2. Open `/dashboard`,
+      then repeat with `/login` and `/?mode=dynamic`. 3. Select Back to Studio
+      from sign-in. 4. Choose Sign in and select Sign in with Yopem.
+      **Expected:** Skip moves focus to main. Guest visits end at
+      `/auth/login` without showing owner data. Back returns to `/`. The
+      OAuth action reaches `https://auth.yopem.com` without requiring any
+      password in the QR app. **Evidence:** Save `guest-navigation.txt` and
+      `signin.png`; omit OAuth query values. **Cleanup:** Close test tabs.
+      **Status:** Pending.
+- [ ] REDESIGN-03 P1 — Use the saved-code dashboard. **Purpose:** Confirm
+      the new metrics and selected preview do not change private workflows.
+      **Prerequisites:** Isolated account with no codes. **Inputs:** Name
+      `Redesign QA`, initial destination `https://example.org/one`, new
+      destination `https://example.org/two`. **Steps:** 1. Open `/dashboard`.
+      2. Use New code to save the input. 3. Open its Preview and copy the
+      Scan URL. 4. Edit the destination and open that scan URL once.
+      5. Refresh codes. 6. Delete the code, then sign out. **Expected:** Saved
+      codes goes from zero to one to zero. The scan URL stays the same after
+      the edit, leads to the new destination, and adds one to Total scans.
+      The preview uses the real saved scan URL. Delete removes the preview
+      and its row. Sign-out opens sign-in and clears private content.
+      **Evidence:** Save `dashboard.png` and sanitized counts and redirects
+      in `dashboard.txt`. **Cleanup:** Remove the test code if still present
+      and sign out. **Status:** Pending.
+- [ ] REDESIGN-04 P2 — Read and operate all three layouts in both themes.
+      **Purpose:** Check visual and keyboard behavior at narrow widths.
+      **Prerequisites:** Chrome, isolated account, and one saved code named
+      `Redesign QA` from the previous case inputs. **Inputs:** 1440×900,
+      1024×768, 768×1024, 390×844, and 320×720; Light, Dark, and reduced
+      motion. **Steps:** 1. Open Studio and Dashboard and select the saved QR.
+      2. Visit `/auth/login` directly. 3. Repeat at all widths and in both
+      themes. 4. Tab through each view at 320 px. 5. Enable reduced motion
+      and generate a local code. **Expected:** Main surfaces share their
+      outer edges; no content overlaps or scrolls horizontally. QR artwork is
+      visible, labels and focus stay legible, and reduced motion does not hide
+      UI. **Evidence:** Save width and theme screenshots and observations in
+      `visual/` under the shared evidence path. **Cleanup:** Remove the test
+      code, sign out, restore theme and motion settings, and close the test
+      tabs. **Status:** Pending.

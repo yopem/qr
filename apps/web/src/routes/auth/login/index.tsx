@@ -1,9 +1,10 @@
-import * as stylex from "@stylexjs/stylex"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { ArrowLeftIcon, ArrowRightIcon, QrCodeIcon } from "lucide-react"
 
 import { Box } from "@/components/ui/box"
 import { Button } from "@/components/ui/button"
 import { Card, CardPanel } from "@/components/ui/card"
+import { Container } from "@/components/ui/container"
 import { Heading } from "@/components/ui/heading"
 import { Stack } from "@/components/ui/stack"
 import { Text } from "@/components/ui/text"
@@ -24,32 +25,41 @@ export const Route = createFileRoute("/auth/login/")({
 
 export function LoginRoute() {
   return (
-    <Box variant="loginPage">
-      <Card xstyle={styles.card}>
-        <CardPanel>
-          <Stack spacing="relaxed" layout="centered">
-            <Stack spacing="compact" layout="centered">
-              <Heading render={<h1>Welcome</h1>} />
-              <Text tone="muted">Use your Yopem account to continue</Text>
+    <Container className="qr-signin wrap">
+      <Card className="qr-signin-frame" data-enter="">
+        <CardPanel className="qr-signin-panel">
+          <Stack spacing="relaxed">
+            <Stack spacing="compact">
+              <Heading
+                className="qr-page-title"
+                render={<h1>Sign in to Yopem QR</h1>}
+              />
+              <Text tone="muted">
+                Use your Yopem account to manage saved QR codes and see scan
+                counts.
+              </Text>
             </Stack>
             <Button
-              variant="outline"
+              size="lg"
+              className="qr-primary"
               render={
                 <a
                   href="/auth/authorize?return_to=%2Fdashboard"
-                  aria-label="Log in with Yopem"
+                  aria-label="Sign in with Yopem"
                 />
               }
             >
-              Log in with Yopem
+              Sign in with Yopem <ArrowRightIcon aria-hidden="true" size={17} />
+            </Button>
+            <Button variant="ghost" render={<Link to="/" />}>
+              <ArrowLeftIcon aria-hidden="true" size={16} /> Back to Studio
             </Button>
           </Stack>
         </CardPanel>
+        <Box className="qr-stage-ground qr-signin-art" aria-hidden="true">
+          <QrCodeIcon className="qr-signin-mark" strokeWidth={1.25} />
+        </Box>
       </Card>
-    </Box>
+    </Container>
   )
 }
-
-const styles = stylex.create({
-  card: { inlineSize: "min(100%, 420px)" },
-})

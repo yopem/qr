@@ -203,7 +203,7 @@ export function QrPreviewStage({
 }) {
   if (!artwork)
     return (
-      <Box className="qr-preview-stage" data-visual="">
+      <Box className="qr-preview-stage qr-stage-ground" data-visual="">
         <output className="qr-preview-empty">
           <ScanIcon aria-hidden="true" size={52} strokeWidth={1.25} />
           {emptyMessage}
@@ -217,7 +217,7 @@ export function QrPreviewStage({
   const scale = Math.ceil(1024 / width)
 
   return (
-    <Box className="qr-preview-stage" data-visual="">
+    <Box className="qr-preview-stage qr-stage-ground" data-visual="">
       <Box key={showingDemo ? "demo" : "generated"} className="qr-preview-art">
         <svg
           ref={ref}

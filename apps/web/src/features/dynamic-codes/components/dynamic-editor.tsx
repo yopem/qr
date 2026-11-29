@@ -174,6 +174,7 @@ export function DynamicEditor({
                     Refresh codes
                   </Button>
                   <Button
+                    className="qr-primary"
                     disabled={!codes || busy || !!action}
                     onClick={(event) =>
                       prepare({ kind: "create" }, event.currentTarget)

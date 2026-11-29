@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react"
+import type { MouseEvent, ReactNode } from "react"
 
 import * as stylex from "@stylexjs/stylex"
 import { useForm } from "@tanstack/react-form"
@@ -43,7 +43,7 @@ function keepInputFocusUntilSubmit(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
 }
 
-export function LocalEditor() {
+export function LocalEditor({ children }: { children: ReactNode }) {
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
   const previewHeading = useRef<HTMLHeadingElement>(null)
@@ -96,6 +96,7 @@ export function LocalEditor() {
       >
         <CardPanel className="qr-studio-form-panel">
           <Stack className="qr-studio-form-stack">
+            {children}
             <Heading id={`${id}-title`} className="qr-studio-pane-title">
               QR content
             </Heading>
@@ -176,7 +177,7 @@ export function LocalEditor() {
               <Button
                 type="submit"
                 size="lg"
-                className="qr-studio-generate"
+                className="qr-primary qr-studio-generate"
                 onMouseDown={keepInputFocusUntilSubmit}
               >
                 Generate QR code <ArrowRightIcon aria-hidden="true" size={17} />

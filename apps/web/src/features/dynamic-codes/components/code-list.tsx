@@ -13,9 +13,8 @@ import { Wrap } from "@/components/ui/wrap"
 import { editorStyles } from "@/features/qr/components/editor-layout"
 
 const styles = stylex.create({
-  summaryCard: { inlineSize: "calc((100% - 0.5rem) / 2)", margin: 0 },
   metric: {
-    fontSize: "1.75rem",
+    fontSize: "clamp(1.75rem, 4vw, 2.75rem)",
     fontVariantNumeric: "tabular-nums",
     letterSpacing: "-0.035em",
     lineHeight: 1.2,
@@ -33,32 +32,28 @@ export function CodeSummary({ codes }: { codes: DynamicCode[] }) {
   const scans = codes.reduce((sum, code) => sum + BigInt(code.scans), 0n)
 
   return (
-    <Wrap>
-      <Card render={<dl />} xstyle={styles.summaryCard}>
-        <CardPanel>
-          <Box render={<dt />}>
-            <Text>Saved codes</Text>
-          </Box>
-          <Box render={<dd />} xstyle={styles.metricValue}>
-            <strong {...stylex.props(styles.metric)}>
-              {count.format(codes.length)}
-            </strong>
-          </Box>
-        </CardPanel>
-      </Card>
-      <Card render={<dl />} xstyle={styles.summaryCard}>
-        <CardPanel>
-          <Box render={<dt />}>
-            <Text>Total scans</Text>
-          </Box>
-          <Box render={<dd />} xstyle={styles.metricValue}>
-            <strong {...stylex.props(styles.metric)}>
-              {count.format(scans)}
-            </strong>
-          </Box>
-        </CardPanel>
-      </Card>
-    </Wrap>
+    <Card render={<dl />} className="qr-dashboard-summary">
+      <CardPanel>
+        <Box render={<dt />}>
+          <Text tone="muted">Saved codes</Text>
+        </Box>
+        <Box render={<dd />} xstyle={styles.metricValue}>
+          <strong {...stylex.props(styles.metric)}>
+            {count.format(codes.length)}
+          </strong>
+        </Box>
+      </CardPanel>
+      <CardPanel>
+        <Box render={<dt />}>
+          <Text tone="muted">Total scans</Text>
+        </Box>
+        <Box render={<dd />} xstyle={styles.metricValue}>
+          <strong {...stylex.props(styles.metric)}>
+            {count.format(scans)}
+          </strong>
+        </Box>
+      </CardPanel>
+    </Card>
   )
 }
 

@@ -1,5 +1,4 @@
 import { createBrowserApiClient } from "@qr/api/client"
-import * as stylex from "@stylexjs/stylex"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { createFileRoute, Navigate } from "@tanstack/react-router"
 import { LogOutIcon } from "lucide-react"
@@ -16,11 +15,6 @@ import {
   dynamicCodesQuery,
 } from "@/features/dynamic-codes/queries"
 import { editorStyles } from "@/features/qr/components/editor-layout"
-
-const styles = stylex.create({
-  page: { marginBlock: "2rem 4rem" },
-  signOut: { marginInlineStart: "auto" },
-})
 
 export const Route = createFileRoute("/dashboard/")({
   // Keep session checks and owner data out of server-rendered HTML.
@@ -71,19 +65,18 @@ export function Dashboard() {
   if (!codes.isSuccess) return <DashboardError onRetry={retryCodes} />
 
   return (
-    <Container xstyle={[editorStyles.shell, styles.page]}>
-      <Stack>
-        <Wrap>
-          <Stack>
-            <Heading render={<h1>Dashboard</h1>} />
-            <Text>
-              Manage your QR destinations and see how often people scan them.
+    <Container xstyle={editorStyles.shell} className="qr-page wrap">
+      <Stack spacing="relaxed">
+        <Wrap className="qr-dashboard-header">
+          <Stack spacing="compact">
+            <Heading className="qr-page-title" render={<h1>Dashboard</h1>} />
+            <Text tone="muted">
+              Change QR destinations and see how often people scan them.
             </Text>
           </Stack>
           <Button
             variant="outline"
             loading={isPending}
-            xstyle={styles.signOut}
             onClick={() => mutate()}
           >
             <LogOutIcon size={16} aria-hidden="true" /> Sign out
@@ -98,9 +91,9 @@ export function Dashboard() {
 
 export function DashboardPending() {
   return (
-    <Container xstyle={[editorStyles.shell, styles.page]}>
+    <Container xstyle={editorStyles.shell} className="qr-page wrap">
       <Stack>
-        <Heading render={<h1>Dashboard</h1>} />
+        <Heading className="qr-page-title" render={<h1>Dashboard</h1>} />
         <output>Checking your session…</output>
       </Stack>
     </Container>
@@ -109,9 +102,9 @@ export function DashboardPending() {
 
 export function DashboardError({ onRetry }: { onRetry: () => void }) {
   return (
-    <Container xstyle={[editorStyles.shell, styles.page]}>
+    <Container xstyle={editorStyles.shell} className="qr-page wrap">
       <Stack>
-        <Heading render={<h1>Dashboard</h1>} />
+        <Heading className="qr-page-title" render={<h1>Dashboard</h1>} />
         <Text role="alert">Could not open your dashboard. Try again.</Text>
         <Wrap>
           <Button variant="outline" onClick={onRetry}>

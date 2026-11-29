@@ -105,6 +105,9 @@ export function RootDocument({ children }: { children: ReactNode }) {
       <body {...stylex.props(rootStyles.body)}>
         <CSPProvider nonce={nonce}>
           <QueryClientProvider client={router.options.context.queryClient}>
+            <a href="#page-content" {...stylex.props(styles.skipLink)}>
+              Skip to content
+            </a>
             {isLogin ? (
               <div {...stylex.props(styles.loginTheme)}>
                 <ThemeSwitcher />
@@ -145,9 +148,6 @@ export function StudioNavigation() {
   return (
     <header className="qr-shell-header">
       <Container xstyle={editorStyles.shell} className="wrap">
-        <a href="#page-content" {...stylex.props(styles.skipLink)}>
-          Skip to content
-        </a>
         <nav aria-label="Main navigation" className="qr-shell-nav">
           <Link
             to="/"
@@ -208,10 +208,10 @@ export function RouteFeedback({
   children: ReactNode
 }) {
   return (
-    <Container>
-      <section {...stylex.props(styles.feedback)}>
+    <Container xstyle={editorStyles.shell} className="qr-page wrap">
+      <section>
         <Stack>
-          <Heading render={<h1>{heading}</h1>} />
+          <Heading className="qr-page-title" render={<h1>{heading}</h1>} />
           <Text>{children}</Text>
           <Button variant="outline" render={<Link to="/" reloadDocument />}>
             Return to the QR editor
@@ -223,9 +223,6 @@ export function RouteFeedback({
 }
 
 const styles = stylex.create({
-  feedback: {
-    paddingBlock: "3rem",
-  },
   loginTheme: {
     position: "absolute",
     insetBlockStart: 16,
