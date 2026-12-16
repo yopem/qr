@@ -30,6 +30,38 @@ const maxDimension = 4096
 
 const description = "Decode a QR code from an image privately in your browser."
 
+async function decodeImage(file: File) {
+  const image = await createImageBitmap(file)
+
+  try {
+    if (image.width > maxDimension || image.height > maxDimension) {
+      return {
+        result: null,
+        status: "Image dimensions must be 4096 × 4096 pixels or smaller.",
+      }
+    }
+
+    const canvas = document.createElement("canvas")
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext("2d", { willReadFrequently: true })
+
+    if (!context) throw new Error("Canvas unavailable")
+    context.drawImage(image, 0, 0)
+    const pixels = context.getImageData(0, 0, image.width, image.height)
+    const code = jsQR(pixels.data, pixels.width, pixels.height)
+
+    return code
+      ? { result: code.data, status: "QR code decoded." }
+      : {
+          result: null,
+          status: "No QR code found. Try a clear, well-lit image.",
+        }
+  } finally {
+    image.close()
+  }
+}
+
 export function Scan({ authEnabled, canonicalUrl }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const requestRef = useRef(0)
@@ -62,36 +94,11 @@ export function Scan({ authEnabled, canonicalUrl }: Props) {
       setStatus("Reading image…")
 
       try {
-        const image = await createImageBitmap(file)
+        const decoded = await decodeImage(file)
 
-        try {
-          if (request !== requestRef.current) return
-
-          if (image.width > maxDimension || image.height > maxDimension) {
-            setStatus("Image dimensions must be 4096 × 4096 pixels or smaller.")
-
-            return
-          }
-
-          const canvas = document.createElement("canvas")
-          canvas.width = image.width
-          canvas.height = image.height
-          const context = canvas.getContext("2d", { willReadFrequently: true })
-
-          if (!context) throw new Error("Canvas unavailable")
-          context.drawImage(image, 0, 0)
-          const pixels = context.getImageData(0, 0, image.width, image.height)
-          const code = jsQR(pixels.data, pixels.width, pixels.height)
-
-          if (code) {
-            setResult(code.data)
-            setStatus("QR code decoded.")
-          } else {
-            setStatus("No QR code found. Try a clear, well-lit image.")
-          }
-        } finally {
-          image.close()
-        }
+        if (request !== requestRef.current) return
+        setResult(decoded.result)
+        setStatus(decoded.status)
       } catch {
         if (request === requestRef.current) {
           setStatus("Could not read this image. Try another image file.")
@@ -147,7 +154,22 @@ export function Scan({ authEnabled, canonicalUrl }: Props) {
 
   return (
     <QrLayout active="scan" authEnabled={authEnabled}>
-      <Head title="Scan QR code">
+      <Head title="QR code scanner | Yopem QR">
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="QR code scanner | Yopem QR" />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta
+          property="og:image"
+          content={new URL("/og.png", canonicalUrl).href}
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="QR code scanner | Yopem QR" />
+        <meta name="twitter:description" content={description} />
+        <meta
+          name="twitter:image"
+          content={new URL("/og.png", canonicalUrl).href}
+        />
         <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} />
       </Head>
@@ -249,6 +271,8 @@ export function Scan({ authEnabled, canonicalUrl }: Props) {
     </QrLayout>
   )
 }
+
+export { Scan as default }
 
 const styles = stylex.create({
   page: {
