@@ -12,7 +12,7 @@ type Screen = "welcome"
 
 type Choice = "accepted" | "rejected" | "undecided"
 
-const choiceKey = "starter-analytics-consent"
+const choiceKey = "qr-analytics-consent"
 
 const listeners = new Set<() => void>()
 

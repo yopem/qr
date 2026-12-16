@@ -56,7 +56,7 @@ async fn analytics_relays_only_welcome_page_view(app: Application) {
     http.assert_sent(|request| {
         request.url() == "https://gateway.umami.is/api/send"
             && request.data()["payload"]["url"] == "/"
-            && request.data()["payload"]["hostname"] == "starter"
+            && request.data()["payload"]["hostname"] == "qr"
     });
 }
 

@@ -56,9 +56,9 @@ pub async fn store(session: Session, Valid(input): Valid<AnalyticsEvent>) -> lar
     {
         let _ = PROVIDERS
             .post("https://gateway.umami.is/api/send")
-            .header("User-Agent", "Starter/1.0")
+            .header("User-Agent", "YopemQR/1.0")
             .timeout(2.seconds())
-            .json(json!({"type": "event", "payload": {"hostname": "starter", "url": "/", "website": website}}))
+            .json(json!({"type": "event", "payload": {"hostname": "qr", "url": "/", "website": website}}))
             .await;
     }
     Ok(NoContent)
