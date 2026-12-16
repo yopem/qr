@@ -6,11 +6,13 @@ revision `d169322`.
 
 - **Create** (`/`): Encode a website, text, email address, Wi-Fi network,
   phone number, SMS, or contact. Change the colors and download PNG or SVG.
-  The app does not send the content to the server.
+  Static codes stay in your browser.
 - **Scan** (`/scan`): Choose an image up to 10 MB and 4096 pixels per side.
   Check the decoded text before you open a link.
-- **Dynamic codes** (`/dashboard`): Save a destination on the server. Print
-  the QR code for its stable `/r/{id}` URL. Edit the destination without
+- **Dynamic QR**: On Create, enter a website URL, select **Dynamic QR**, and
+  choose **Save dynamic QR**. The server saves the URL. Download the code
+  for its stable `/r/{id}` link. Use **Saved codes** below the generator to
+  rename the code, check scans, or edit the destination without
   printing a new code. Each successful redirect request adds one scan.
   Draft and trashed codes do not redirect. Restore a code as a draft or
   delete it permanently. To enable redirects again, edit the restored code
@@ -62,8 +64,8 @@ Set `APP_NAME="Yopem QR"` and set `APP_URL` to the public HTTPS origin.
 Make sure the reverse proxy and HTTP probes send the host from `APP_URL`.
 A request with a loopback host can return `400` even when the app is ready.
 Use `/up` for liveness and `/ready` for readiness. Check that the initial
-HTML for `/` and `/scan` contains the page heading. The dashboard renders
-in the browser.
+HTML for `/` and `/scan` contains the page heading. The browser loads
+saved codes separately. The old `/dashboard` address redirects to `/`.
 
 ## Access
 
