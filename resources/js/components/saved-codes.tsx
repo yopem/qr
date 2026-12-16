@@ -1,6 +1,6 @@
-import { Form, Head } from "@inertiajs/react"
+import { Form } from "@inertiajs/react"
 import * as stylex from "@stylexjs/stylex"
-import { PlusIcon, QrCodeIcon } from "lucide-react"
+import { QrCodeIcon } from "lucide-react"
 import { useState } from "react"
 
 import { QrPreview } from "@/components/qr-preview"
@@ -27,10 +27,11 @@ import {
 } from "@/components/ui/select"
 import { Text } from "@/components/ui/text"
 import { useEventCallback } from "@/hooks/use-event-callback"
-import { QrLayout } from "@/layouts/qr-layout"
 import { tokens } from "@/styles/tokens.stylex"
 
-interface Code {
+const codesOnly = { only: ["codes"] }
+
+export interface SavedCode {
   id: string
   name: string
   destination: string
@@ -39,16 +40,10 @@ interface Code {
   url: string
 }
 
-interface Props {
-  codes: Code[]
-  authEnabled: boolean
-}
-
-export function Dashboard({ codes, authEnabled }: Props) {
-  const [editing, setEditing] = useState<Code | "new" | null>(null)
-  const [preview, setPreview] = useState<Code | null>(null)
-  const [deleting, setDeleting] = useState<Code | null>(null)
-  const startCode = useEventCallback(() => setEditing("new"))
+export function SavedCodes({ codes }: { codes: SavedCode[] }) {
+  const [editing, setEditing] = useState<SavedCode | null>(null)
+  const [preview, setPreview] = useState<SavedCode | null>(null)
+  const [deleting, setDeleting] = useState<SavedCode | null>(null)
   const closeEditor = useEventCallback(() => setEditing(null))
   const closeDelete = useEventCallback(() => setDeleting(null))
 
@@ -64,33 +59,8 @@ export function Dashboard({ codes, authEnabled }: Props) {
   const trash = codes.filter((code) => code.status === "in_trash")
 
   return (
-    <QrLayout active="dashboard" authEnabled={authEnabled}>
-      <Head title="Dashboard">
-        <meta name="robots" content="noindex" />
-      </Head>
+    <>
       <Box className={stylex.props(styles.page).className}>
-        <Box
-          render={<header />}
-          className={stylex.props(styles.header).className}
-        >
-          <Box className={stylex.props(styles.headingGroup).className}>
-            <Heading
-              render={
-                <h1 id="page-heading" tabIndex={-1}>
-                  Your QR codes
-                </h1>
-              }
-              className={stylex.props(styles.heading).className}
-            />
-            <Text className={stylex.props(styles.subtitle).className}>
-              Manage your codes and see how often they are scanned.
-            </Text>
-          </Box>
-          <Button onClick={startCode}>
-            <PlusIcon size={16} aria-hidden="true" /> Create QR code
-          </Button>
-        </Box>
-
         <Box
           render={<section />}
           aria-labelledby="codes-heading"
@@ -126,12 +96,9 @@ export function Dashboard({ codes, authEnabled }: Props) {
                 }
               />
               <Text className={stylex.props(styles.caption).className}>
-                Create a code to keep its destination and scan count in one
-                place.
+                Select the Dynamic QR checkbox when creating a code to save it
+                and track scans.
               </Text>
-              <Button variant="outline" onClick={startCode}>
-                <PlusIcon size={16} aria-hidden="true" /> Create QR code
-              </Button>
             </Box>
           ) : (
             <Box className={stylex.props(styles.list).className}>
@@ -185,11 +152,7 @@ export function Dashboard({ codes, authEnabled }: Props) {
         )}
       </Box>
       {editing && (
-        <CodeEditor
-          key={editing === "new" ? "new" : editing.id}
-          code={editing === "new" ? null : editing}
-          onClose={closeEditor}
-        />
+        <CodeEditor key={editing.id} code={editing} onClose={closeEditor} />
       )}
       <Dialog open={preview !== null} onOpenChange={changePreview}>
         {preview && (
@@ -222,6 +185,7 @@ export function Dashboard({ codes, authEnabled }: Props) {
             <Form
               action={`/codes/${encodeURIComponent(deleting.id)}`}
               method="delete"
+              options={codesOnly}
               onSuccess={closeDelete}
               disableWhileProcessing
             >
@@ -259,7 +223,7 @@ export function Dashboard({ codes, authEnabled }: Props) {
           </DialogPopup>
         )}
       </Dialog>
-    </QrLayout>
+    </>
   )
 }
 
@@ -269,10 +233,10 @@ export function CodeRow({
   onPreview,
   onDelete,
 }: {
-  code: Code
-  onEdit: (code: Code) => void
-  onPreview: (code: Code) => void
-  onDelete: (code: Code) => void
+  code: SavedCode
+  onEdit: (code: SavedCode) => void
+  onPreview: (code: SavedCode) => void
+  onDelete: (code: SavedCode) => void
 }) {
   const handlePreview = useEventCallback(() => onPreview(code))
   const handleEdit = useEventCallback(() => onEdit(code))
@@ -322,6 +286,7 @@ export function CodeRow({
         <Form
           action={`/codes/${encodeURIComponent(code.id)}`}
           method="patch"
+          options={codesOnly}
           disableWhileProcessing
         >
           {({ processing, errors }) => (
@@ -379,7 +344,7 @@ export function CodeEditor({
   code,
   onClose,
 }: {
-  code: Code | null
+  code: SavedCode
   onClose: () => void
 }) {
   const changeOpen = useEventCallback((open: boolean) => {
@@ -387,7 +352,7 @@ export function CodeEditor({
   })
 
   const [status, setStatus] = useState(
-    code?.status === "draft" ? "draft" : "active",
+    code.status === "draft" ? "draft" : "active",
   )
 
   const changeStatus = useEventCallback((value: string | null) => {
@@ -398,16 +363,15 @@ export function CodeEditor({
     <Dialog open onOpenChange={changeOpen}>
       <DialogPopup>
         <DialogHeader>
-          <DialogTitle>{code ? "Edit QR code" : "Create QR code"}</DialogTitle>
+          <DialogTitle>Edit QR code</DialogTitle>
           <DialogDescription>
-            {code
-              ? "Change where this code points without replacing it."
-              : "Create a saved code you can update later."}
+            Change where this code points without replacing it.
           </DialogDescription>
         </DialogHeader>
         <Form
-          action={code ? `/codes/${encodeURIComponent(code.id)}` : "/codes"}
-          method={code ? "patch" : "post"}
+          action={`/codes/${encodeURIComponent(code.id)}`}
+          method="patch"
+          options={codesOnly}
           onSuccess={onClose}
           onError={focusError}
           disableWhileProcessing
@@ -426,7 +390,7 @@ export function CodeEditor({
                     <Input
                       id="code-name"
                       name="name"
-                      defaultValue={code?.name ?? ""}
+                      defaultValue={code.name}
                       placeholder="e.g. Storefront"
                       aria-invalid={!!errors.name}
                       aria-describedby={errors.name ? "name-error" : undefined}
@@ -452,7 +416,7 @@ export function CodeEditor({
                       id="code-destination"
                       name="destination"
                       type="url"
-                      defaultValue={code?.destination ?? ""}
+                      defaultValue={code.destination}
                       placeholder="https://example.com"
                       aria-invalid={!!errors.destination}
                       aria-describedby={
@@ -534,7 +498,7 @@ export function CodeEditor({
                   disabled={processing}
                   loading={processing}
                 >
-                  {code ? "Save changes" : "Create QR code"}
+                  Save changes
                 </Button>
               </DialogFooter>
             </>
@@ -545,40 +509,8 @@ export function CodeEditor({
   )
 }
 
-export { Dashboard as default }
-
 const styles = stylex.create({
-  page: {
-    display: "grid",
-    gap: "3rem",
-    paddingBlock: {
-      default: "2rem 4rem",
-      "@media (min-width: 640px)": "3.5rem 5rem",
-    },
-  },
-  header: {
-    display: "flex",
-    flexDirection: { default: "column", "@media (min-width: 640px)": "row" },
-    alignItems: {
-      default: "flex-start",
-      "@media (min-width: 640px)": "center",
-    },
-    justifyContent: "space-between",
-    gap: "1.5rem",
-  },
-  headingGroup: { display: "grid", gap: "0.5rem" },
-  heading: {
-    fontSize: { default: "1.875rem", "@media (min-width: 640px)": "2.25rem" },
-    fontWeight: 600,
-    letterSpacing: "-0.04em",
-    lineHeight: 1.15,
-    margin: 0,
-  },
-  subtitle: {
-    color: tokens["--muted-foreground"],
-    fontSize: "0.9375rem",
-    margin: 0,
-  },
+  page: { display: "grid", gap: "3rem", minWidth: 0 },
   section: {
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr)",
@@ -642,7 +574,7 @@ const styles = stylex.create({
     justifyContent: "center",
     width: "2.75rem",
   },
-  details: { flex: "1 1 14rem", minWidth: 0 },
+  details: { flex: "1 1 14rem", minWidth: 0, maxWidth: "100%" },
   nameLine: {
     alignItems: "center",
     display: "flex",
