@@ -25,7 +25,7 @@ const errorCopy = new Map([
     401,
     {
       title: "Sign in required",
-      detail: "Open Starter to sign in and continue.",
+      detail: "Open Yopem QR to sign in and continue.",
     },
   ],
   [
@@ -33,7 +33,7 @@ const errorCopy = new Map([
     {
       title: "Access denied",
       detail:
-        "You don't have permission to do this. Go to Starter to see what you can access.",
+        "You don't have permission to do this. Go to Yopem QR to see what you can access.",
     },
   ],
   [
@@ -54,7 +54,7 @@ const errorCopy = new Map([
 
 const fallback = {
   title: "Something went wrong",
-  detail: "Starter couldn't open this page. Try again or go to Starter.",
+  detail: "Yopem QR couldn't open this page. Try again or go to Yopem QR.",
 }
 
 function retryPage() {
@@ -68,7 +68,7 @@ export function ErrorPage({ error }: { error: { status: number } }) {
 
   return (
     <StandalonePage titleId="page-heading">
-      <Head title={`${title} · Starter`}>
+      <Head title={`${title} · Yopem QR`}>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <Stack>
@@ -91,7 +91,7 @@ export function ErrorPage({ error }: { error: { status: number } }) {
             variant={canRetry ? "outline" : "default"}
             render={<Link href="/" />}
           >
-            Go to Starter
+            Go to Yopem QR
           </Button>
         </Box>
       </Stack>

@@ -14,12 +14,12 @@ interface Props {
 export function Account({ account }: Props) {
   return (
     <>
-      <Head title="Account | Starter">
+      <Head title="Account | Yopem QR">
         <meta name="robots" content="noindex" />
       </Head>
       <Box render={<main {...stylex.props(styles.page)} />}>
         <Link href="/" {...stylex.props(styles.link)}>
-          Starter
+          Yopem QR
         </Link>
         <Heading
           render={

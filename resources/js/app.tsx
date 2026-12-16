@@ -13,9 +13,7 @@ registerAnalytics()
 
 void createInertiaApp({
   serverHead: true,
-  withApp: (app) => (
-    <ThemeProvider storageKey="starter-theme">{app}</ThemeProvider>
-  ),
+  withApp: (app) => <ThemeProvider storageKey="qr-theme">{app}</ThemeProvider>,
   progress: {
     color: "#2563eb",
   },

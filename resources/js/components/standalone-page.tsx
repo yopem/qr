@@ -81,7 +81,7 @@ export function StandalonePage({
               height={28}
               {...stylex.props(styles.logo)}
             />
-            Starter
+            Yopem QR
           </Link>
           {actions}
         </Box>

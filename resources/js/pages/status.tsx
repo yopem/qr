@@ -89,7 +89,7 @@ const action = link ? { href: link.href, label: link.textContent } : undefined
 
 if (root && title && detail) {
   createRoot(root).render(
-    <ThemeProvider storageKey="starter-theme">
+    <ThemeProvider storageKey="qr-theme">
       <StatusPage title={title} detail={detail} action={action} />
     </ThemeProvider>,
   )
