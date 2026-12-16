@@ -56,6 +56,15 @@ Run `docker compose build`, then `docker compose up -d db`. When the new
 database is ready, run `docker compose run --rm --no-deps app migrate` and
 `docker compose up -d app`.
 
+## Production checks
+
+Set `APP_NAME="Yopem QR"` and set `APP_URL` to the public HTTPS origin.
+Make sure the reverse proxy and HTTP probes send the host from `APP_URL`.
+A request with a loopback host can return `400` even when the app is ready.
+Use `/up` for liveness and `/ready` for readiness. Check that the initial
+HTML for `/` and `/scan` contains the page heading. The dashboard renders
+in the browser.
+
 ## Access
 
 **With `AUTH_MODE=off` or unset, anyone who can reach the app can read,
