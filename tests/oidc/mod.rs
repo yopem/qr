@@ -52,7 +52,7 @@ async fn local_oidc_login(app: Application) {
     });
     let signed_in = app.get(&callback).with_cookies_from(&start).await;
     signed_in
-        .assert_redirect_to("/dashboard")
+        .assert_redirect_to("/")
         .assert_session_missing("yopem_login")
         .assert_session_has("yopem_subject", "verified-subject");
     server.join().unwrap();

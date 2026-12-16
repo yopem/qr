@@ -1,4 +1,4 @@
-use laravel::inertia::{self, props};
+use laravel::inertia;
 use laravel::model::create;
 use laravel::prelude::*;
 use nid::Nanoid;
@@ -25,7 +25,7 @@ pub struct CodeForm {
 }
 
 #[derive(Serialize)]
-struct SavedCode {
+pub(super) struct SavedCode {
     id: String,
     name: String,
     destination: String,
@@ -44,9 +44,12 @@ fn owner(session: &Session) -> laravel::Result<String> {
     Ok(format!("accounts:{subject}"))
 }
 
-pub async fn index(session: Session) -> laravel::Result<impl IntoResponse> {
-    let codes: Vec<_> = QrCode::query()
-        .filter(QrCode::owner.eq(owner(&session)?))
+pub(super) async fn list(owner: Option<String>) -> laravel::Result<Vec<SavedCode>> {
+    let Some(owner) = owner else {
+        return Ok(Vec::new());
+    };
+    let codes = QrCode::query()
+        .filter(QrCode::owner.eq(owner))
         .order_by(QrCode::created_at.desc())
         .order_by(QrCode::id.desc())
         .get()
@@ -61,12 +64,11 @@ pub async fn index(session: Session) -> laravel::Result<impl IntoResponse> {
             scans: code.scans,
         })
         .collect();
-    Ok(inertia::render(
-        "dashboard",
-        props! { codes, authEnabled => laravel::config().section::<Accounts>().enabled() },
-    )
-    .without_ssr()
-    .with_header("cache-control", "no-store"))
+    Ok(codes)
+}
+
+pub(super) fn current_owner(session: &Session) -> Option<String> {
+    owner(session).ok()
 }
 
 pub async fn store(session: Session, Valid(form): Valid<CodeForm>) -> laravel::Result<Redirect> {
@@ -78,7 +80,8 @@ pub async fn store(session: Session, Valid(form): Valid<CodeForm>) -> laravel::R
         ..form
     })
     .await?;
-    Ok(Redirect::to("/dashboard"))
+    inertia::flash("createdCodeId", id.to_string())?;
+    Ok(Redirect::to("/"))
 }
 
 pub async fn update(
@@ -94,7 +97,7 @@ pub async fn update(
     if changed == 0 {
         return Err(laravel::abort(404));
     }
-    Ok(Redirect::to("/dashboard"))
+    Ok(Redirect::to("/"))
 }
 
 pub async fn destroy(session: Session, Params(id): Params<String>) -> laravel::Result<Redirect> {
@@ -105,7 +108,7 @@ pub async fn destroy(session: Session, Params(id): Params<String>) -> laravel::R
     if deleted == 0 {
         return Err(laravel::abort(404));
     }
-    Ok(Redirect::to("/dashboard"))
+    Ok(Redirect::to("/"))
 }
 
 pub async fn show(Params(id): Params<String>) -> laravel::Result<impl IntoResponse> {

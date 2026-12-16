@@ -258,3 +258,12 @@ fn only_oidc_sessions_override_unsafe_cookie_settings() {
         }
     }
 }
+
+#[laravel::test(app = auth_on)]
+async fn signed_in_login_redirects_home(app: Application) {
+    app.get("/auth/login")
+        .with_session(json!({ "yopem_subject": "test-subject" }))
+        .await
+        .assert_redirect_to("/")
+        .assert_header("cache-control", "no-store");
+}

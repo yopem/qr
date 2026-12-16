@@ -14,9 +14,9 @@ pub fn routes(route: &mut Router) {
     route
         .get("/scan", welcome::scan)
         .middleware(Throttle::per_minute(60).bucket("scanner"));
-    route
-        .get("/dashboard", codes::index)
-        .middleware(require_dashboard_access);
+    route.get("/dashboard", async || {
+        Redirect::to("/").with_header("cache-control", "no-store")
+    });
     route
         .post("/codes", codes::store)
         .middleware(require_dashboard_access)

@@ -19,20 +19,22 @@ fn auth_on() -> Application {
 
 #[laravel::test(app = auth_off)]
 async fn dashboard_is_available_without_authentication(app: Application) {
-    app.get("/dashboard")
+    app.get("/")
         .await
         .assert_ok()
         .assert_header("cache-control", "no-store")
         .assert_inertia()
-        .component("dashboard")
-        .equals("authEnabled", false)
-        .has("codes");
+        .component("welcome")
+        .equals("canManageCodes", true)
+        .equals("signInEnabled", false)
+        .missing("codes")
+        .deferred("default", &["codes"]);
     app.get("/account").await.assert_not_found();
 }
 
 #[laravel::test(app = auth_on)]
 async fn dashboard_and_code_writes_require_an_account(app: Application) {
-    app.get("/dashboard").await.assert_redirect_to("/auth/login");
+    app.get("/dashboard").await.assert_redirect_to("/");
     app.post("/codes").await.assert_redirect_to("/auth/login");
     app.patch("/codes/missing").await.assert_redirect_to("/auth/login");
     app.delete("/codes/missing").await.assert_redirect_to("/auth/login");
@@ -40,14 +42,16 @@ async fn dashboard_and_code_writes_require_an_account(app: Application) {
 
 #[laravel::test(app = auth_on)]
 async fn dashboard_accepts_a_verified_account(app: Application) {
-    app.get("/dashboard")
+    app.get("/")
         .with_session(json!({ "yopem_subject": "owner-a" }))
         .await
         .assert_ok()
         .assert_inertia()
-        .component("dashboard")
-        .equals("authEnabled", true)
-        .has("codes");
+        .component("welcome")
+        .equals("canManageCodes", true)
+        .equals("signInEnabled", true)
+        .missing("codes")
+        .deferred("default", &["codes"]);
 }
 
 #[laravel::test(app = auth_off)]
@@ -65,9 +69,9 @@ async fn codes_keep_their_scan_link_until_permanently_deleted(app: Application) 
     app.post("/codes")
         .form(fields("https://example.org/menu", "active"))
         .await
-        .assert_redirect_to("/dashboard");
-    let dashboard = app.get("/dashboard").await;
-    let page = dashboard.assert_inertia();
+        .assert_redirect_to("/");
+    let dashboard = app.get("/").await;
+    let page = dashboard.assert_inertia().load_deferred_props().await;
     let code = &page.page().props["codes"][0];
     let id = code["id"].as_str().unwrap();
     let scan = format!("/r/{id}");
@@ -81,12 +85,12 @@ async fn codes_keep_their_scan_link_until_permanently_deleted(app: Application) 
     app.patch(&edit)
         .form(fields("https://example.org/new", "draft"))
         .await
-        .assert_redirect_to("/dashboard");
+        .assert_redirect_to("/");
     app.get(&scan).await.assert_not_found();
     app.patch(&edit)
         .form(fields("https://example.org/new", "in_trash"))
         .await
-        .assert_redirect_to("/dashboard");
+        .assert_redirect_to("/");
     app.patch(&edit)
         .form(fields("https://example.org/new", "active"))
         .await
@@ -95,25 +99,37 @@ async fn codes_keep_their_scan_link_until_permanently_deleted(app: Application) 
     app.patch(&edit)
         .form(fields("https://example.org/new", "draft"))
         .await
-        .assert_redirect_to("/dashboard");
-    app.get("/dashboard")
+        .assert_redirect_to("/");
+    app.get("/")
         .await
         .assert_inertia()
+        .load_deferred_props()
+        .await
         .equals("codes.0.status", "draft");
     app.get(&scan).await.assert_not_found();
     app.patch(&edit)
         .form(fields("https://example.org/new", "active"))
         .await
-        .assert_redirect_to("/dashboard");
+        .assert_redirect_to("/");
     app.get(&scan).await.assert_redirect_to("https://example.org/new");
-    app.get("/dashboard").await.assert_inertia().equals("codes.0.scans", 2);
+    app.get("/")
+        .await
+        .assert_inertia()
+        .load_deferred_props()
+        .await
+        .equals("codes.0.scans", 2);
     app.patch(&edit)
         .form(fields("https://example.org/new", "in_trash"))
         .await
-        .assert_redirect_to("/dashboard");
+        .assert_redirect_to("/");
     app.get(&scan).await.assert_not_found();
-    app.delete(&edit).await.assert_redirect_to("/dashboard");
-    app.get("/dashboard").await.assert_inertia().equals("codes", json!([]));
+    app.delete(&edit).await.assert_redirect_to("/");
+    app.get("/")
+        .await
+        .assert_inertia()
+        .load_deferred_props()
+        .await
+        .equals("codes", json!([]));
 }
 
 #[laravel::test(app = auth_on)]
@@ -129,17 +145,32 @@ async fn codes_are_private_to_their_owner(app: Application) {
         .with_session(owner.clone())
         .form(fields)
         .await
-        .assert_redirect_to("/dashboard");
-    let dashboard = app.get("/dashboard").with_session(owner).await;
-    let id = dashboard.assert_inertia().page().props["codes"][0]["id"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+        .assert_redirect_to("/");
+    app.get("/")
+        .with_session(owner.clone())
+        .await
+        .assert_header("cache-control", "no-store")
+        .assert_dont_see("https://example.org/");
+    let dashboard = app.get("/").with_session(owner.clone()).await;
+    let version = dashboard.assert_inertia().page().version.clone();
+    app.get("/")
+        .with_session(owner)
+        .header("X-Inertia", "true")
+        .header("X-Inertia-Version", &version)
+        .header("X-Inertia-Partial-Component", "welcome")
+        .header("X-Inertia-Partial-Data", "codes")
+        .await
+        .assert_ok()
+        .assert_header("cache-control", "no-store");
+    let loaded = dashboard.assert_inertia().load_deferred_props().await;
+    let id = loaded.page().props["codes"][0]["id"].as_str().unwrap().to_owned();
     let path = format!("/codes/{id}");
-    app.get("/dashboard")
+    app.get("/")
         .with_session(other.clone())
         .await
         .assert_inertia()
+        .load_deferred_props()
+        .await
         .equals("codes", json!([]));
     app.patch(&path)
         .with_session(other.clone())
@@ -150,4 +181,35 @@ async fn codes_are_private_to_their_owner(app: Application) {
     app.get(format!("/r/{id}"))
         .await
         .assert_redirect_to("https://example.org/");
+}
+
+#[laravel::test(app = auth_on)]
+async fn guest_welcome_defers_an_empty_list(app: Application) {
+    let response = app.get("/").await;
+    response.assert_header("cache-control", "no-store");
+    let page = response.assert_inertia();
+    page.equals("canManageCodes", false)
+        .equals("signInEnabled", true)
+        .missing("codes")
+        .deferred("default", &["codes"]);
+    page.load_deferred_props().await.equals("codes", json!([]));
+}
+
+#[laravel::test(app = auth_off)]
+async fn creation_flashes_the_saved_code_id(app: Application) {
+    let response = app
+        .post("/codes")
+        .form([
+            ("name", "Flash test"),
+            ("destination", "https://example.org/"),
+            ("status", "draft"),
+        ])
+        .await;
+    response.assert_redirect_to("/");
+    let page = app.get("/").with_cookies_from(&response).await;
+    let page = page.assert_inertia();
+    page.has_flash("createdCodeId");
+    let loaded = page.load_deferred_props().await;
+    let id = loaded.page().props["codes"][0]["id"].as_str().unwrap();
+    page.flash("createdCodeId", id);
 }
