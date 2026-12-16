@@ -2,12 +2,7 @@ import type { ReactNode } from "react"
 
 import { Link } from "@inertiajs/react"
 import * as stylex from "@stylexjs/stylex"
-import {
-  CircleUserRoundIcon,
-  LinkIcon,
-  QrCodeIcon,
-  ScanLineIcon,
-} from "lucide-react"
+import { CircleUserRoundIcon, QrCodeIcon, ScanLineIcon } from "lucide-react"
 
 import { BrandLogo } from "@/components/brand-logo"
 import { Box } from "@/components/ui/box"
@@ -17,12 +12,6 @@ import { AnalyticsConsent } from "@/welcome/analytics-consent"
 const tools = [
   { id: "create", href: "/", label: "Create", icon: QrCodeIcon },
   { id: "scan", href: "/scan", label: "Scan", icon: ScanLineIcon },
-  {
-    id: "dashboard",
-    href: "/dashboard",
-    label: "Dynamic codes",
-    icon: LinkIcon,
-  },
 ] as const
 
 interface Props {

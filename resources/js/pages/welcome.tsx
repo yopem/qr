@@ -1,13 +1,18 @@
 import { Head } from "@inertiajs/react"
 import * as stylex from "@stylexjs/stylex"
 
+import type { SavedCode } from "@/components/saved-codes"
+
 import { QrStudio } from "@/components/qr-studio"
+import { SavedCodes } from "@/components/saved-codes"
 import { Box } from "@/components/ui/box"
 import { Heading } from "@/components/ui/heading"
 import { Text } from "@/components/ui/text"
 import { QrLayout } from "@/layouts/qr-layout"
 
 interface Props {
+  canManageCodes: boolean
+  codes?: SavedCode[]
   canonicalUrl: string
   signInEnabled: boolean
   socialImageUrl: string
@@ -19,6 +24,8 @@ const description =
   "Create QR codes for links, Wi-Fi, contacts, and text in your browser. Download PNG or SVG files, or create a dynamic code with an editable destination."
 
 export function Welcome({
+  canManageCodes,
+  codes,
   canonicalUrl,
   signInEnabled,
   socialImageUrl,
@@ -47,10 +54,20 @@ export function Welcome({
           }
         />
         <Text tone="muted">
-          Your content stays in this browser. Download the code as PNG or SVG.
+          Static codes stay in your browser. Save a dynamic link to edit it
+          later.
         </Text>
       </Box>
-      <QrStudio />
+      <QrStudio canManageCodes={canManageCodes} codes={codes} />
+      {canManageCodes && (
+        <Box className={stylex.props(styles.saved).className}>
+          {codes ? (
+            <SavedCodes codes={codes} />
+          ) : (
+            <output>Loading saved codes…</output>
+          )}
+        </Box>
+      )}
     </QrLayout>
   )
 }
@@ -58,5 +75,6 @@ export function Welcome({
 export { Welcome as default }
 
 const styles = stylex.create({
+  saved: { marginBlockStart: "3rem" },
   intro: { display: "grid", gap: "0.5rem", marginBlockEnd: "2rem" },
 })

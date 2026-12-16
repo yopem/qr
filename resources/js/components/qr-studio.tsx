@@ -1,5 +1,6 @@
 import type { ChangeEvent } from "react"
 
+import { Form } from "@inertiajs/react"
 import * as stylex from "@stylexjs/stylex"
 import {
   ContactIcon,
@@ -12,10 +13,13 @@ import {
 } from "lucide-react"
 import { useId, useState } from "react"
 
+import type { SavedCode } from "@/components/saved-codes"
 import type { QrFields, QrKind } from "@/lib/qr-payload"
 
 import { QrPreview } from "@/components/qr-preview"
 import { Box } from "@/components/ui/box"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Heading } from "@/components/ui/heading"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -174,6 +178,7 @@ const styles = stylex.create({
   radio: { position: "absolute", opacity: 0, width: "1px", height: "1px" },
   field: { display: "grid", gap: "0.5rem" },
   hint: {
+    overflowWrap: "anywhere",
     color: tokens["--muted-foreground"],
     fontSize: "0.8125rem",
     margin: 0,
@@ -186,12 +191,37 @@ const styles = stylex.create({
   preview: { display: "grid", alignContent: "start", gap: "1rem", minWidth: 0 },
 })
 
-export function QrStudio() {
+const saveOptions = { only: ["codes"], preserveScroll: true }
+
+interface StudioProps {
+  canManageCodes: boolean
+  codes?: SavedCode[]
+}
+
+export function QrStudio({ canManageCodes, codes }: StudioProps) {
   const id = useId()
   const [kind, setKind] = useState<QrKind>("url")
   const [values, setValues] = useState<QrFields>(qrFields)
   const [touched, setTouched] = useState(false)
+  const [dynamic, setDynamic] = useState(false)
+  const [createdId, setCreatedId] = useState<string>()
   const value = qrPayload(kind, values)
+  const isDynamic = kind === "url" && dynamic
+
+  const saved = codes?.find(
+    (code) =>
+      code.id === createdId &&
+      code.destination === value &&
+      code.status === "active",
+  )
+
+  const preview = isDynamic ? (saved?.url ?? "") : value
+
+  const showCreatedCode = useEventCallback(
+    ({ createdCodeId }: { createdCodeId?: string }) => {
+      setCreatedId(createdCodeId)
+    },
+  )
 
   const chooseType = useEventCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -281,6 +311,69 @@ export function QrStudio() {
             </Box>
           )
         })}
+        {kind === "url" && (
+          <Box className={stylex.props(styles.field).className}>
+            <Label>
+              <Checkbox
+                checked={dynamic}
+                onCheckedChange={setDynamic}
+                aria-describedby={`${id}-dynamic-help`}
+              />
+              Dynamic QR
+            </Label>
+            <Text
+              id={`${id}-dynamic-help`}
+              className={stylex.props(styles.hint).className}
+            >
+              Save the link to change its destination later and count scans.
+            </Text>
+            {dynamic && !canManageCodes && (
+              <a href="/auth/login">Sign in to save dynamic codes</a>
+            )}
+            {dynamic &&
+              canManageCodes &&
+              (saved ? (
+                <output className={stylex.props(styles.hint).className}>
+                  Saved. Your QR code points to {saved.url}
+                </output>
+              ) : (
+                <Form
+                  action="/codes"
+                  method="post"
+                  options={saveOptions}
+                  onFlash={showCreatedCode}
+                  disableWhileProcessing
+                >
+                  {({ processing, errors }) => (
+                    <Box className={stylex.props(styles.field).className}>
+                      <input
+                        type="hidden"
+                        name="name"
+                        value={
+                          value ? new URL(value).hostname.slice(0, 100) : ""
+                        }
+                      />
+                      <input type="hidden" name="destination" value={value} />
+                      <input type="hidden" name="status" value="active" />
+                      <Button
+                        type="submit"
+                        disabled={!value || processing}
+                        loading={processing}
+                      >
+                        Save dynamic QR
+                      </Button>
+                      <Text
+                        role="alert"
+                        className={stylex.props(styles.error).className}
+                      >
+                        {Object.values(errors).join(" ")}
+                      </Text>
+                    </Box>
+                  )}
+                </Form>
+              ))}
+          </Box>
+        )}
         {touched && !value && (
           <Text role="alert" className={stylex.props(styles.error).className}>
             Check the fields above to create your QR code.
@@ -293,10 +386,14 @@ export function QrStudio() {
             Live preview
           </Heading>
           <Text className={stylex.props(styles.subtitle).className}>
-            Your code updates as you type.
+            {isDynamic
+              ? saved
+                ? "Download this code to keep the same link after edits."
+                : "Save the link to generate your dynamic code."
+              : "Your code updates as you type."}
           </Text>
         </Box>
-        <QrPreview value={value} />
+        <QrPreview value={preview} />
       </Box>
     </Box>
   )
