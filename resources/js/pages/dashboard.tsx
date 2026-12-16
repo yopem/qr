@@ -579,10 +579,16 @@ const styles = stylex.create({
     fontSize: "0.9375rem",
     margin: 0,
   },
-  section: { display: "grid", gap: "1.25rem", minWidth: 0 },
+  section: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gap: "1.25rem",
+    minWidth: 0,
+  },
   sectionHeader: {
     alignItems: "flex-start",
     display: "flex",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     gap: "1rem",
   },
