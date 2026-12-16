@@ -91,9 +91,9 @@ export function QrPreview({ value }: { value: string }) {
       setMessage(`${format.toUpperCase()} download started.`)
     } catch {
       setMessage(`Could not download ${format.toUpperCase()}. Try again.`)
-    } finally {
-      setExporting(false)
     }
+
+    setExporting(false)
   }
 
   const changeForeground = useEventCallback(
