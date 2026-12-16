@@ -160,7 +160,7 @@ export function Dashboard({ codes, authEnabled }: Props) {
                   className={stylex.props(styles.sectionTitle).className}
                 />
                 <Text className={stylex.props(styles.caption).className}>
-                  Restore a code or permanently delete it.
+                  Restore a code as a draft or permanently delete it.
                 </Text>
               </Box>
               <Box
@@ -335,7 +335,7 @@ export function CodeRow({
               <input
                 type="hidden"
                 name="status"
-                value={trashed ? "active" : "in_trash"}
+                value={trashed ? "draft" : "in_trash"}
               />
               <Button
                 type="submit"
@@ -344,7 +344,7 @@ export function CodeRow({
                 disabled={processing}
                 loading={processing}
               >
-                {trashed ? "Restore" : "Move to trash"}
+                {trashed ? "Restore as draft" : "Move to trash"}
               </Button>
               <Box
                 role="alert"

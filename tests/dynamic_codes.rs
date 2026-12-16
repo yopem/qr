@@ -84,6 +84,24 @@ async fn codes_keep_their_scan_link_until_permanently_deleted(app: Application) 
         .assert_redirect_to("/dashboard");
     app.get(&scan).await.assert_not_found();
     app.patch(&edit)
+        .form(fields("https://example.org/new", "in_trash"))
+        .await
+        .assert_redirect_to("/dashboard");
+    app.patch(&edit)
+        .form(fields("https://example.org/new", "active"))
+        .await
+        .assert_not_found();
+    app.get(&scan).await.assert_not_found();
+    app.patch(&edit)
+        .form(fields("https://example.org/new", "draft"))
+        .await
+        .assert_redirect_to("/dashboard");
+    app.get("/dashboard")
+        .await
+        .assert_inertia()
+        .equals("codes.0.status", "draft");
+    app.get(&scan).await.assert_not_found();
+    app.patch(&edit)
         .form(fields("https://example.org/new", "active"))
         .await
         .assert_redirect_to("/dashboard");

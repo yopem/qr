@@ -12,8 +12,9 @@ revision `d169322`.
 - **Dynamic codes** (`/dashboard`): Save a destination on the server. Print
   the QR code for its stable `/r/{id}` URL. Edit the destination without
   printing a new code. Each successful redirect request adds one scan.
-  Draft and trashed codes do not redirect. Restore a code or delete it
-  permanently from the trash.
+  Draft and trashed codes do not redirect. Restore a code as a draft or
+  delete it permanently. To enable redirects again, edit the restored code
+  and set its status to active.
 
 This version starts with an empty database. It does not import old links,
 accounts, or scan counts. Keep the old database and redirect service if you

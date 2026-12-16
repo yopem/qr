@@ -86,11 +86,11 @@ pub async fn update(
     Params(id): Params<String>,
     Valid(form): Valid<CodeForm>,
 ) -> laravel::Result<Redirect> {
-    let changed = QrCode::query()
-        .filter(QrCode::id.eq(id) & QrCode::owner.eq(owner(&session)?))
-        .update()
-        .fill(&form)
-        .await?;
+    let mut codes = QrCode::query().filter(QrCode::id.eq(id) & QrCode::owner.eq(owner(&session)?));
+    if form.status == "active" {
+        codes = codes.filter(QrCode::status.ne("in_trash"));
+    }
+    let changed = codes.update().fill(&form).await?;
     if changed == 0 {
         return Err(laravel::abort(404));
     }
