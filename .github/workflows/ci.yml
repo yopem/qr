@@ -105,4 +105,4 @@ jobs:
       - name: Test entrypoint
         run: bash tests/docker-entrypoint.sh
       - name: Build production image
-        run: docker build --target production -t starter:ci .
+        run: docker build --target production -t qr:ci .

@@ -182,7 +182,7 @@ async fn logout_does_not_need_provider_credentials(app: Application) {
 #[test]
 fn unsupported_modes_stop_startup_without_exposing_the_value() {
     for value in ["TRUE", "yes", "1", " true ", "invalid-secret-value"] {
-        let output = std::process::Command::new(env!("CARGO_BIN_EXE_starter"))
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_qr"))
             .env("AUTH_MODE", value)
             .arg("list")
             .output()

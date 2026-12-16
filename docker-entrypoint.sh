@@ -6,17 +6,17 @@ if [[ ${APP_ENV:-production} == production ]]; then
 fi
 
 if [[ ${1:-} != serve ]]; then
-    exec starter "$@"
+    exec qr "$@"
 fi
 
 if [[ -z ${APP_KEY:-} ]]; then
-    printf '%s\n' 'Set APP_KEY before starting Starter.' >&2
+    printf '%s\n' 'Set APP_KEY before starting Yopem QR.' >&2
     exit 1
 fi
 
 node bootstrap/ssr/app.js &
 ssr_pid=$!
-starter "$@" &
+qr "$@" &
 app_pid=$!
 
 stop() {

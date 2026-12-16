@@ -23,12 +23,12 @@ COPY database ./database
 FROM rust-build AS rust-local
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/app/target,sharing=locked \
-    cargo build --locked --bin starter && install -D target/debug/starter /out/starter
+    cargo build --locked --bin qr && install -D target/debug/qr /out/qr
 
 FROM rust-build AS rust-production
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/app/target,sharing=locked \
-    cargo build --locked --release --bin starter && install -D target/release/starter /out/starter
+    cargo build --locked --release --bin qr && install -D target/release/qr /out/qr
 
 FROM docker.io/library/node:${NODE_VERSION}-bookworm-slim AS runtime
 RUN apt-get update \
@@ -40,17 +40,17 @@ COPY --from=frontend /app/node_modules ./node_modules
 COPY --from=frontend /app/public ./public
 COPY --from=frontend /app/bootstrap/ssr ./bootstrap/ssr
 COPY resources/views ./resources/views
-COPY docker-entrypoint.sh /usr/local/bin/starter-entrypoint
-RUN chmod 755 /usr/local/bin/starter-entrypoint \
+COPY docker-entrypoint.sh /usr/local/bin/qr-entrypoint
+RUN chmod 755 /usr/local/bin/qr-entrypoint \
     && mkdir -p storage/app storage/logs \
     && chown -R node:node storage
 USER node
 EXPOSE 8000
-ENTRYPOINT ["starter-entrypoint"]
+ENTRYPOINT ["qr-entrypoint"]
 CMD ["serve", "--host", "0.0.0.0", "--port", "8000"]
 
 FROM runtime AS local
-COPY --from=rust-local /out/starter /usr/local/bin/starter
+COPY --from=rust-local /out/qr /usr/local/bin/qr
 
 FROM runtime AS production
-COPY --from=rust-production /out/starter /usr/local/bin/starter
+COPY --from=rust-production /out/qr /usr/local/bin/qr
