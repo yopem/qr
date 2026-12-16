@@ -224,14 +224,16 @@ export function QrStudio() {
         >
           {kinds.map(({ value: option, label, icon: Icon }) => (
             <Box
-              render={<label aria-label={label} htmlFor={`${id}-${option}`} />}
+              render={
+                <label aria-label={label} htmlFor={`${id}-kind-${option}`} />
+              }
               className={stylex.props(styles.choice).className}
               key={option}
             >
               <input
                 {...stylex.props(styles.radio)}
                 type="radio"
-                id={`${id}-${option}`}
+                id={`${id}-kind-${option}`}
                 name={`${id}-kind`}
                 value={option}
                 checked={kind === option}
