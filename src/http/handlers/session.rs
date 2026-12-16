@@ -10,7 +10,7 @@ const PENDING_LOGIN: &str = "yopem_login";
 pub async fn create(settings: Section<Accounts>, session: Session) -> laravel::Result<impl IntoResponse> {
     let credentials = settings.credentials()?;
     let destination = if session.get::<String>(SESSION_SUBJECT).is_some() {
-        "/account".to_owned()
+        "/dashboard".to_owned()
     } else {
         let (url, login) = accounts::start(credentials)?;
         session.put(PENDING_LOGIN, login);
@@ -55,7 +55,7 @@ pub async fn callback(
     let subject = accounts::finish(credentials, login, code).await?;
     session.regenerate()?;
     session.put(SESSION_SUBJECT, subject);
-    Ok(private(Redirect::to("/account").into_response()))
+    Ok(private(Redirect::to("/dashboard").into_response()))
 }
 
 pub async fn destroy(

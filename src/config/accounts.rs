@@ -12,9 +12,9 @@ use crate::config::public_url;
 pub struct Accounts {
     #[env("AUTH_MODE")]
     mode: Option<String>,
-    #[env("TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTID")]
+    #[env("TINYAUTH_OIDC_CLIENTS_QR_CLIENTID")]
     client_id: Option<String>,
-    #[env("TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTSECRET")]
+    #[env("TINYAUTH_OIDC_CLIENTS_QR_CLIENTSECRET")]
     client_secret: Option<String>,
     #[env("TINYAUTH_OIDC_REDIRECTURI")]
     redirect_uri: Option<String>,

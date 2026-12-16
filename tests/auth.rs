@@ -9,8 +9,8 @@ fn auth_on() -> Application {
         .with_envs([
             ("AUTH_MODE", "true"),
             ("APP_URL", "http://localhost:8011"),
-            ("TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTID", "starter-test"),
-            ("TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTSECRET", "test-secret"),
+            ("TINYAUTH_OIDC_CLIENTS_QR_CLIENTID", "qr-test"),
+            ("TINYAUTH_OIDC_CLIENTS_QR_CLIENTSECRET", "test-secret"),
             ("TINYAUTH_OIDC_REDIRECTURI", "http://localhost:8011/auth/callback"),
         ])
         .create()
@@ -114,8 +114,8 @@ fn auth_on_without_credentials() -> Application {
     app::testing::configure()
         .with_envs([
             ("AUTH_MODE", "true"),
-            ("TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTID", ""),
-            ("TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTSECRET", ""),
+            ("TINYAUTH_OIDC_CLIENTS_QR_CLIENTID", ""),
+            ("TINYAUTH_OIDC_CLIENTS_QR_CLIENTSECRET", ""),
         ])
         .create()
 }

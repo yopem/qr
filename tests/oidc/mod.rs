@@ -14,8 +14,8 @@ use openidconnect::{
     PrivateSigningKey, StandardClaims, SubjectIdentifier,
 };
 
-const CALLBACK: &str = "https://starter.test/auth/callback";
-const CLIENT_ID: &str = "starter-test";
+const CALLBACK: &str = "https://qr.test/auth/callback";
+const CLIENT_ID: &str = "qr-test";
 
 static SERVER: OnceLock<std::net::SocketAddr> = OnceLock::new();
 
@@ -29,10 +29,10 @@ pub(super) fn loopback(mut request: openidconnect::HttpRequest) -> std::io::Resu
 fn application() -> Application {
     crate::testing::configure()
         .with_envs([
-            ("APP_URL", "https://starter.test"),
+            ("APP_URL", "https://qr.test"),
             ("AUTH_MODE", "true"),
-            ("TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTID", CLIENT_ID),
-            ("TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTSECRET", "oidc-test"),
+            ("TINYAUTH_OIDC_CLIENTS_QR_CLIENTID", CLIENT_ID),
+            ("TINYAUTH_OIDC_CLIENTS_QR_CLIENTSECRET", "oidc-test"),
             ("TINYAUTH_OIDC_REDIRECTURI", CALLBACK),
         ])
         .create()
@@ -52,7 +52,7 @@ async fn local_oidc_login(app: Application) {
     });
     let signed_in = app.get(&callback).with_cookies_from(&start).await;
     signed_in
-        .assert_redirect_to("/account")
+        .assert_redirect_to("/dashboard")
         .assert_session_missing("yopem_login")
         .assert_session_has("yopem_subject", "verified-subject");
     server.join().unwrap();
