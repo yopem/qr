@@ -1,9 +1,0 @@
-{
-  "extends": "@yopem/typescript-config/base",
-  "compilerOptions": {
-    "lib": ["ESNext", "WebWorker"],
-    "types": [],
-    "paths": { "@/*": ["../*"] }
-  },
-  "include": ["sw.ts"]
-}

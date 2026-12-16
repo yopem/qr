@@ -1,215 +1,121 @@
-# Yopem QR
+# Starter
 
-Create QR codes in the browser, or sign in to save dynamic QR codes. A dynamic
-code keeps its scan URL when you change its destination. The studio exports PNG
-and SVG images, and the dashboard shows scan counts for saved codes.
+Starter is a Laravel for Rust starter with an Inertia React frontend. It
+includes a public welcome page and an account page.
 
-The web app uses React, TanStack Start, and Bun. The API uses Rust, Axum, and
-PostgreSQL. They run as separate processes on one browser origin.
+## Start a project from Starter
 
-## Local development
-
-Use Bun `1.4.6-canary.1+3f3202e42` (`bun --revision`), Rust from
-[`rust-toolchain.toml`](rust-toolchain.toml), and rootless Podman with
-`podman-compose` or Docker Compose v2. Run the commands from the repository
-root.
+From the Starter repository, export the reviewed starter into a new directory.
+The export includes tracked files only. It does not copy local credentials,
+build output, or Git history.
 
 ```sh
-bun install --frozen-lockfile
-test -e .env || cp .env.example .env
-chmod 600 .env
+mkdir ../my-app && git archive starter-v1 | tar -x -C ../my-app
+cd ../my-app
+git init -b main
+git grep --no-index -in starter -- .
 ```
 
-Set `DATABASE_URL` in `.env`. Axum and the migration use this same setting
-locally and in production. For the local Compose database, use
-`postgresql://qr:PASSWORD@127.0.0.1:5433/qr`. Use a random password for a new
-volume and percent-encode its special characters. Set a free loopback port in
-the URL for a new container. For an existing container, keep its port and
-password. Remove obsolete `LOCAL_POSTGRES_PASSWORD` and `LOCAL_POSTGRES_PORT`
-entries from an existing `.env` after you confirm that `DATABASE_URL` matches
-the container. Do not replace other values in the file.
+Change the Cargo package name, but keep the library name `app`. Update the
+binary name in Docker and CI, the Compose database names, the manifest, page
+text, tests, analytics identifiers, and OIDC variable names. Use a separate
+client registration and database. Keep the license and copyright notices.
+Run `cargo check --offline` with cached dependencies, or `cargo check` with
+registry access, to update `Cargo.lock`. Review the lockfile before commit.
+Follow the local setup below. Record the source tag in the first commit.
 
-Set `AUTH_SESSION_KEY` to the Base64 encoding of 32 random bytes
-(`openssl rand -base64 32`). Keep the key stable; changing it invalidates
-existing sessions. Do not commit local settings or keys. Use shell-safe quoting
-for values if you source `.env`.
+## Local setup
 
-Use the existing `https://auth.yopem.com` issuer. Confirm `AUTH_CLIENT_ID` with
-the issuer operator and obtain approval for the exact callback,
-`http://localhost:13002/auth/callback`, before testing sign-in.
+Use Rust from `rust-toolchain.toml`, Node.js and pnpm from `package.json`,
+Vite Plus, and a local PostgreSQL database.
 
-Check `podman ps -a`, `podman volume ls`, and `ss -ltn` before startup. Do not
-stop another project's database to free a port. With Podman, run these commands
-as your normal user:
+1. Copy `.env.example` to `.env`. Set `DATABASE_URL` to your local database.
+2. Run `vp install --frozen-lockfile` and `pnpm exec lefthook install`.
+3. Run `cargo run -- key:generate` to set a local app key.
+4. Run `cargo run -- migrate` against the local database.
+5. Run `vp run dev`. Open <http://localhost:8000>. To use a different
+   port, set `APP_PORT` in `.env`.
+
+## Sign-in
+
+`AUTH_MODE=off` does not require sign-in. Use this mode only on a trusted
+network.
+
+To require sign-in for the account page, set `AUTH_MODE=true` and configure
+`TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTID` and
+`TINYAUTH_OIDC_CLIENTS_STARTER_CLIENTSECRET` in the server environment. The
+Accounts registration must allow the exact value of
+`TINYAUTH_OIDC_REDIRECTURI`, such as `http://localhost:8000/auth/callback`.
+Do not commit client credentials.
+
+## Local Docker Compose
+
+Use a separate `.env` with `APP_ENV=local`, a new `APP_KEY`, and a unique
+`POSTGRES_PASSWORD` from `openssl rand -hex 32`. Compose sets `DATABASE_URL`
+for its own database. Check the project and database before migration.
 
 ```sh
-bun run db:local
-podman ps -a --filter name=qr-local_postgres_1
-podman exec qr-local_postgres_1 pg_isready -h 127.0.0.1 -U qr -d qr
+docker compose build app
+docker compose up -d --wait db
+docker compose run --rm --no-deps app migrate
+docker compose up -d --wait app
 ```
 
-The bootstrap takes the host port and password from `DATABASE_URL`. It starts
-PostgreSQL without replacing an existing container or volume. The password only
-sets credentials when PostgreSQL initializes an empty volume. A URL change does
-not change a running database's port or password. Wait for
-`accepting connections` before you continue. PostgreSQL listens only on
-loopback. Stop it with `podman stop qr-local_postgres_1`. Do not remove its
-volume. If startup fails, check `podman info` and `podman compose version`. Do
-not use `sudo`; root uses separate container and volume storage. Do not print
-the resolved Compose configuration because it contains the password. With Docker
-Compose v2, use `bun run db:local docker` and use `qr-local-postgres-1` for the
-status, readiness, and stop commands.
+Open `APP_URL`. Only the HTTP port binds to host loopback. Check `/up`
+for liveness and `/ready` for database access. Run `docker compose down` to
+stop the services and keep the database volume.
 
-Run the migration only after confirming the isolated database target:
+## Production assets
 
-```sh
-set -a
-. ./.env
-set +a
-cargo run --locked -p qr-migration -- up
-cargo run --locked -p qr-server
-```
+Run `vp run build:ssr` to build the browser and SSR assets. Run `vp run ssr`
+alongside Laravel on the same host. The SSR listener binds to loopback. Do not
+publish its port. Use the Laravel origin for the site and its assets.
 
-In a second terminal, run `bun run dev`. Open `http://localhost:13002`, not the
-Axum listener at `127.0.0.1:18002`. The development proxy sends API requests to
-Axum. Keep the web URL and `PUBLIC_ORIGIN` identical, including host and port.
+Set `APP_URL` to the public HTTPS URL, set `APP_DEBUG=false`, and use
+`AUTH_MODE=true` if the site requires sign-in. Set rate limits at the edge.
+If you use a reverse proxy, pass the client IP and trust only the proxy
+addresses in `src/app.rs`. If you run more than one instance, use a shared
+cache for the application rate limits. Enable HSTS with `includeSubDomains`
+at the edge only after you verify HTTPS on the host and its subdomains.
 
-For local QR generation only, run `bun run dev` without PostgreSQL or Axum.
-Sign-in and saved dynamic codes need both services.
+## Analytics
 
-Run `bun run lint`, `bun run format:check`, and `bun run typecheck` for the web
-workspaces. Run `cargo fmt --all -- --check` and
-`cargo clippy --workspace --all-targets --locked` for Rust.
+Analytics is off by default. Set `PUBLIC_ANALYTICS_ENABLED=true` and set
+`PUBLIC_ANALYTICS_PRIVACY_URL` to an HTTPS privacy notice for both the asset
+build and the server. For Google Analytics 4, set `PUBLIC_GA_MEASUREMENT_ID`
+and the server-only `GA_MEASUREMENT_PROTOCOL_SECRET`. For Umami Cloud, set
+`PUBLIC_UMAMI_WEBSITE_ID` and
+`PUBLIC_UMAMI_SCRIPT_URL=https://cloud.umami.is/script.js`. Rebuild assets
+with `vp run build:ssr` after public settings change. Other Umami origins are
+not supported.
 
-## Routing
+Visitors can accept, reject, or withdraw consent. Starter sends only the welcome
+page view to its own server, which relays it to configured providers. Starter does
+not send page URLs, query strings, or referrers from the browser. The server
+uses a session-scoped identifier for Google Analytics. Configure provider
+privacy settings and disclose this processing in the privacy notice.
 
-The development web proxy and production Caddy use the same public paths:
+## Checks
 
-| Requests                             | Service                       |
-| ------------------------------------ | ----------------------------- |
-| `/api`, `/api/*`                     | Axum JSON API                 |
-| `/auth/login`, `/auth/login/`        | Bun SSR sign-in page          |
-| Other `/auth` paths                  | Axum OpenAuth flow            |
-| `/r`, `/r/*`                         | Axum dynamic-code redirects   |
-| `/openapi.json`, `/health`, `/ready` | Axum specification and probes |
-| `/`, `/login`, `/dashboard`          | Bun SSR                       |
-| Other web paths, including `/sw.js`  | Bun SSR and public assets     |
+Run `vp run check`, `vp run types:check`, and
+`pnpm exec react-doctor . --scope full --verbose`. Run `cargo fmt -- --check`
+and `cargo clippy --all-targets --locked -- -D warnings` for Rust.
 
-The proxy preserves the request path and query. Browser API requests use the web
-origin. Axum checks that the `Origin` header on protected writes matches
-`PUBLIC_ORIGIN`. Do not add a separate public API host or enable CORS for this
-setup. Unknown API paths stay with Axum and do not return frontend HTML.
+Git hooks check staged files for commits and committed files for pushes to
+`origin`. Run React Doctor in a clean checkout before Cargo creates build
+artifacts. Use a disposable test database for HTTP tests.
 
-### Web pages
+## Update an existing project
 
-- [`/`](http://localhost:13002/): QR studio for local generation and export.
-- [`/auth/login`](http://localhost:13002/auth/login): log in with Yopem. The
-  page sends users to Axum's `/auth/authorize` endpoint. The callback returns
-  users to `/dashboard`. Old `/login` links redirect to `/auth/login`.
-- [`/dashboard`](http://localhost:13002/dashboard): saved dynamic codes and scan
-  counts. Sign-in is required.
-
-Use the same paths on the HTTPS deployment origin. The production sitemap lists
-only the studio. Login and dashboard responses tell crawlers not to index them
-and use `Cache-Control: no-store`. The service worker precaches static files and
-the public offline page, not login or dashboard HTML.
-
-### API contract
-
-- `bun run openapi:export` prints the same Rust specification that Axum serves
-  at `/openapi.json`. It does not start Axum or connect to PostgreSQL.
-- `bun run openapi:generate` updates the tracked TypeScript declaration at
-  `packages/api/src/schema.gen.d.ts`. Run it after a Rust API contract change.
-- `bun run openapi:check` fails if the declaration differs from the Rust
-  contract without rewriting the declaration. Use this command as a CI step.
-
-The web workspace uses `@qr/api/client` for dynamic codes. The browser adds
-`Origin` on writes; the client does not set it. Web builds use the tracked
-declaration and do not need to run the generator.
-
-## Web SSR and analytics
-
-For a standalone web build, set `PUBLIC_ORIGIN` to the HTTPS address of the
-public proxy, then run `bun run build` and `bun run --filter @qr/web start` from
-the repository root. The proxy must send backend paths to Axum. For a local
-smoke check, you can build with an HTTP loopback origin such as
-`http://localhost:13002`. Keep HTTPS for deployments. The service worker runs
-only in production mode and needs a secure browser context.
-
-Analytics is off by default. To use it, set `PUBLIC_ANALYTICS_ENABLED=true`
-before the web build. Set `PUBLIC_GA_MEASUREMENT_ID` for GA4, or set both
-`PUBLIC_UMAMI_SCRIPT_URL` and `PUBLIC_UMAMI_WEBSITE_ID` for Umami. The GA4 tag
-loads only after the visitor selects **Allow Google Analytics**. Turn off
-Enhanced Measurement in the GA4 property so only app-defined page views are
-sent. Use an HTTPS Umami script that sends to its own origin. Analytics starts
-only on the studio and sends no page views for login or dashboard. The app sends
-neither QR content nor URL queries to either provider. Disclose Umami in the
-site privacy policy before you enable it. The default container build passes
-only `PUBLIC_ORIGIN`, so it leaves analytics off.
-
-## Production containers
-
-[`compose.production.yaml`](compose.production.yaml) runs Axum and Bun SSR in
-separate Linux amd64 containers. Caddy serves the HTTPS origin and publishes
-only ports 80 and 443. Point the public hostname to this host. Keep those ports
-available for Caddy and certificate validation. Keep the Caddy data volume to
-retain its certificates. The database is external to this stack and must be
-reachable from the API container. Do not use `localhost` for that database.
-Caddy connects to Axum on port `18002` and Bun SSR on port `13002`.
-
-Set these values in a private `.env.production` file or inject them from the
-platform's secret store:
-
-| Setting            | Value                                                       |
-| ------------------ | ----------------------------------------------------------- |
-| `PUBLIC_ORIGIN`    | HTTPS origin with no path, such as `https://qr.example.com` |
-| `DATABASE_URL`     | PostgreSQL URL for the approved deployment target           |
-| `AUTH_CLIENT_ID`   | Client approved for `<PUBLIC_ORIGIN>/auth/callback`         |
-| `AUTH_SESSION_KEY` | Stable Base64 key containing 32 random bytes                |
-
-Set permissions on the environment file to `600`. Only `PUBLIC_ORIGIN` goes to
-the web build. Do not put database or session values in build arguments. If the
-Compose subnet `172.31.247.0/24` overlaps an existing network, change it and
-update both Caddy's `ipv4_address` and Axum's `TRUSTED_PROXY_IP` together. Caddy
-replaces `X-Real-IP` with the address of its direct client. Axum trusts this
-header only from Caddy. Do not put another proxy in front of Caddy without a
-trusted-proxy review.
-
-### Build and release
-
-Run these commands only after build and release approval. Use the reviewed
-commit and a trusted Linux amd64 Bun binary at the pinned revision. This
-prepares a build context without local `.env` files or dependency caches:
-
-```sh
-export CONTAINER_CONTEXT="$(mktemp -d)"
-git archive --format=tar -o "$CONTAINER_CONTEXT/source.tar" HEAD &&
-  tar -xf "$CONTAINER_CONTEXT/source.tar" -C "$CONTAINER_CONTEXT" &&
-  rm "$CONTAINER_CONTEXT/source.tar"
-install -D -m 755 "$(bun --no-env-file -p process.execPath)" \
-  "$CONTAINER_CONTEXT/.container/bun"
-
-docker compose --env-file .env.production -f compose.production.yaml build
-```
-
-The web image checks the Bun revision. Keep the build context path available
-when you use this Compose file. Use the Caddy configuration from the same
-reviewed revision.
-
-Back up the database and confirm the migration target before applying schema
-changes. Migrations do not run on API startup. After approval, run:
-
-```sh
-docker compose --env-file .env.production -f compose.production.yaml \
-  run --rm --no-deps api qr-migration up
-docker compose --env-file .env.production -f compose.production.yaml \
-  up -d --no-build
-```
-
-`/health` checks the API process. `/ready` checks database readiness. Use the
-isolated preview checks in [`QA.md`](QA.md) before live release. Reverting an
-image does not revert a database migration.
+Review Starter changes after the last starter tag. Compare the affected files
+with the consumer. Apply one shared change at a time. If both repositories
+share Git history, use `git cherry-pick -x <commit>` for a portable change.
+Otherwise, review `git show <commit>` and apply only the shared parts. Keep
+local access rules, app names, routes, data migrations, and analytics events.
+Run the checks above and the affected HTTP tests in both projects. Record
+the source commit in the consumer commit. Tag the next reviewed Starter base
+before adding product features. Do not merge the entire Starter branch.
 
 ## License
 
-[AGPL-3.0-or-later](LICENSE.md).
+[MIT](LICENSE.md)
