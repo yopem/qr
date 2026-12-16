@@ -12,7 +12,19 @@ async fn the_welcome_page_renders(app: Application) {
         .assert_header_contains("content-security-policy", "worker-src 'self'")
         .assert_inertia()
         .component("welcome")
-        .equals("laravelVersion", laravel::VERSION)
+        .has("socialImageUrl")
+        .has("signInEnabled")
+        .has("canonicalUrl");
+}
+
+#[laravel::test]
+async fn scanner_is_public_and_has_a_canonical_url(app: Application) {
+    app.get("/scan")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("scan")
+        .has("authEnabled")
         .has("canonicalUrl");
 }
 

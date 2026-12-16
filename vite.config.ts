@@ -156,7 +156,7 @@ const config = defineConfig({
               sameOrigin &&
               request.mode === "navigate" &&
               !request.headers.has("X-Inertia") &&
-              url.pathname === "/",
+              (url.pathname === "/" || url.pathname === "/scan"),
             handler: "NetworkOnly",
             options: {
               precacheFallback: { fallbackURL: `/${offlineFallback}` },

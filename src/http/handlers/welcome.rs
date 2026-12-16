@@ -6,10 +6,19 @@ pub async fn show() -> Page {
     inertia::render(
         "welcome",
         props! {
-            laravelVersion => laravel::VERSION,
             canonicalUrl => public_url("/"),
             socialImageUrl => public_url("/og.png"),
             signInEnabled => laravel::config().section::<Accounts>().enabled(),
+        },
+    )
+}
+
+pub async fn scan() -> Page {
+    inertia::render(
+        "scan",
+        props! {
+            canonicalUrl => public_url("/scan"),
+            authEnabled => laravel::config().section::<Accounts>().enabled(),
         },
     )
 }

@@ -18,6 +18,8 @@ async fn the_site_lists_public_pages_for_search_engines(app: Application) {
         .assert_ok()
         .assert_header("content-type", "application/xml; charset=utf-8")
         .assert_see("<urlset")
+        .assert_see("/scan</loc>")
+        .assert_dont_see("/dashboard")
         .assert_dont_see("/offline.html")
         .assert_dont_see("/api/");
 }
