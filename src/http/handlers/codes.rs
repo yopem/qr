@@ -20,7 +20,7 @@ pub struct CodeForm {
         regex(r"(?i)^https?://[^/?#@\s\\]+(?:[/?#][^\s\\]*)?$")
     )]
     destination: String,
-    #[validate(required, one_of("active", "draft", "in_trash"))]
+    #[validate(required, one_of(["active", "draft", "in_trash"]))]
     status: String,
 }
 
