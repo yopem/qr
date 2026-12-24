@@ -68,6 +68,10 @@ export function Scan({ authEnabled, canonicalUrl }: Props) {
   const [result, setResult] = useState<string | null>(null)
   const [status, setStatus] = useState("")
 
+  const [setFileInput] = useState(() => (input: HTMLInputElement | null) => {
+    inputRef.current = input
+  })
+
   const selectImage = useEventCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.currentTarget.files?.[0]
@@ -202,7 +206,7 @@ export function Scan({ authEnabled, canonicalUrl }: Props) {
             PNG, JPEG, or another image format · Up to 10 MB
           </Text>
           <input
-            ref={inputRef}
+            ref={setFileInput}
             type="file"
             accept="image/*"
             tabIndex={-1}
