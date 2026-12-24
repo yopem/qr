@@ -1,6 +1,6 @@
-use laravel::inertia;
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::{db, inertia};
 use nid::Nanoid;
 use serde::Serialize;
 
@@ -74,10 +74,14 @@ pub(super) fn current_owner(session: &Session) -> Option<String> {
 pub async fn store(session: Session, Valid(form): Valid<CodeForm>) -> laravel::Result<Redirect> {
     let id: Nanoid = Nanoid::new();
     let owner = owner(&session)?;
-    create!(QrCode {
-        id: id.to_string(),
-        owner,
-        ..form
+    db::transaction(async |_| {
+        create!(QrCode {
+            id: id.to_string(),
+            owner,
+            ..form
+        })
+        .await?;
+        Ok(())
     })
     .await?;
     inertia::flash("createdCodeId", id.to_string())?;
@@ -93,7 +97,7 @@ pub async fn update(
     if form.status == "active" {
         codes = codes.filter(QrCode::status.ne("in_trash"));
     }
-    let changed = codes.update().fill(&form).await?;
+    let changed = db::transaction(async |_| codes.update().fill(&form).await).await?;
     if changed == 0 {
         return Err(laravel::abort(404));
     }
@@ -101,10 +105,13 @@ pub async fn update(
 }
 
 pub async fn destroy(session: Session, Params(id): Params<String>) -> laravel::Result<Redirect> {
-    let deleted = QrCode::query()
-        .filter(QrCode::id.eq(id) & QrCode::owner.eq(owner(&session)?) & QrCode::status.eq("in_trash"))
-        .delete()
-        .await?;
+    let deleted = db::transaction(async |_| {
+        QrCode::query()
+            .filter(QrCode::id.eq(id) & QrCode::owner.eq(owner(&session)?) & QrCode::status.eq("in_trash"))
+            .delete()
+            .await
+    })
+    .await?;
     if deleted == 0 {
         return Err(laravel::abort(404));
     }
@@ -116,10 +123,14 @@ pub async fn show(Params(id): Params<String>) -> laravel::Result<impl IntoRespon
         .filter(QrCode::id.eq(&id) & QrCode::status.eq("active"))
         .first_or_fail()
         .await?;
-    let counted = QrCode::query()
-        .filter(QrCode::id.eq(id) & QrCode::status.eq("active") & QrCode::destination.eq(&code.destination))
-        .increment(QrCode::scans, 1)
-        .await?;
+    // A transaction prevents a lost-connection retry from counting one scan twice.
+    let counted = db::transaction(async |_| {
+        QrCode::query()
+            .filter(QrCode::id.eq(id) & QrCode::status.eq("active") & QrCode::destination.eq(&code.destination))
+            .increment(QrCode::scans, 1)
+            .await
+    })
+    .await?;
     if counted == 0 {
         return Err(laravel::abort(404));
     }
