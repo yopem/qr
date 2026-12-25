@@ -26,7 +26,7 @@ Update the destination of a printed code and track redirect requests.
 - **Frontend**: Inertia.js v3, React, and TypeScript
 - **UI**: Yopem UI and StyleX
 - **Database**: PostgreSQL
-- **Authentication**: Optional Yopem Accounts sign-in via TinyAuth OIDC
+- **Authentication**: Optional Yopem Accounts sign-in via OIDC
 - **Build tools**: Cargo, Vite Plus, and pnpm
 
 ## Prerequisites
@@ -100,8 +100,8 @@ on a trusted network.
 
 For a public deployment, set `AUTH_MODE=true` and use HTTPS. Register the
 exact `APP_URL` plus `/auth/callback` with [Accounts](https://accounts.yopem.com).
-Set `TINYAUTH_OIDC_CLIENTS_QR_CLIENTID`, `TINYAUTH_OIDC_CLIENTS_QR_CLIENTSECRET`,
-and `TINYAUTH_OIDC_REDIRECTURI` on the server. Each account has a separate
+Set `OIDC_CLIENTS_CLIENT_ID`, `OIDC_CLIENTS_CLIENT_SECRET`,
+and `OIDC_REDIRECT_URI` on the server. Each account has a separate
 workspace. The generator, scanner, and active redirect URLs remain public.
 Keep the public origin stable after you print a dynamic code.
 
