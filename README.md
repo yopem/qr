@@ -149,5 +149,4 @@ saved codes separately. The old `/dashboard` address redirects to `/`.
 ## License
 
 [GNU Affero General Public License v3.0 or later](LICENSE)
-(`AGPL-3.0-or-later`). See [the upstream notice](LICENSE.starter) for the
-Laravel starter files.
+(`AGPL-3.0-or-later`).

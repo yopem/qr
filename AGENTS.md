@@ -51,8 +51,7 @@
 - For new applications, use the GNU Affero General Public License v3.0 or later
   (`AGPL-3.0-or-later`). Put the full text in a root `LICENSE` file and set the
   license in `Cargo.toml` to `AGPL-3.0-or-later`. Keep existing package license
-  fields consistent. Keep required third-party notices. Do not create
-  `composer.json` for a Rust application.
+  fields consistent.
 
 ## Readability contract
 
