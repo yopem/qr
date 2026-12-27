@@ -41,12 +41,26 @@ async fn enabled_auth_shows_sign_in_and_redirects_guests(app: Application) {
 #[laravel::test(app = auth_on)]
 async fn menu_identity_uses_the_existing_session_without_exposing_it_in_initial_props(app: Application) {
     for path in ["/", "/scan"] {
-        let page = app
+        let response = app
             .get(path)
+            .with_session(json!({ "yopem_subject": "test-subject", "yopem_profile": { "name": "Test User", "email": "test@example.test" } }))
+            .await;
+        response
+            .assert_ok()
+            .assert_dont_see("Test User")
+            .assert_dont_see("test@example.test")
+            .assert_dont_see("test-subject");
+        let version = response.assert_inertia().page().version.clone();
+        app.get(path)
+            .header("X-Inertia", "true")
+            .header("X-Inertia-Version", &version)
             .with_session(json!({ "yopem_subject": "test-subject", "yopem_profile": { "name": "Test User", "email": "test@example.test" } }))
             .await
             .assert_ok()
-            .assert_inertia();
+            .assert_dont_see("Test User")
+            .assert_dont_see("test@example.test")
+            .assert_dont_see("test-subject");
+        let page = response.assert_inertia();
         page.equals("menuSignedIn", true).missing("menuIdentity");
         let loaded = page.load_deferred_props().await;
         loaded.missing("menuIdentity.subject");
@@ -86,12 +100,33 @@ async fn the_account_uses_verified_session_identity(app: Application) {
         .component("account")
         .equals("account.subject", "test-subject");
 
-    app.post("/auth/logout")
-        .with_session(serde_json::json!({ "yopem_subject": "test-subject" }))
-        .await
+    let session = json!({ "yopem_subject": "test-subject", "yopem_profile": { "name": "Test User", "email": "test@example.test" } });
+    let account = app.get("/account").with_session(session).await;
+    account
+        .assert_ok()
+        .assert_inertia()
+        .equals("profile.name", "Test User")
+        .equals("profile.email", "test@example.test");
+    let logout = app.post("/auth/logout").with_cookies_from(&account).await;
+    logout
         .assert_status(303)
         .assert_redirect_to("/signed-out")
-        .assert_session_missing("yopem_subject");
+        .assert_session_missing("yopem_subject")
+        .assert_session_missing("yopem_profile");
+    app.get("/")
+        .with_cookies_from(&account)
+        .await
+        .assert_ok()
+        .assert_dont_see("Test User")
+        .assert_dont_see("test@example.test")
+        .assert_dont_see("test-subject")
+        .assert_inertia()
+        .equals("menuSignedIn", false)
+        .missing("menuIdentity");
+    app.get("/account")
+        .with_cookies_from(&account)
+        .await
+        .assert_redirect_to("/auth/login");
 }
 
 #[laravel::test(app = auth_on)]
