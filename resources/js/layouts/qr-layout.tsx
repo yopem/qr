@@ -24,7 +24,7 @@ interface Props {
 export function QrLayout({ active, authEnabled, children }: Props) {
   return (
     <>
-      <Box render={<header {...stylex.props(styles.header)} />}>
+      <Box render={<header />}>
         <Box render={<div {...stylex.props(styles.width, styles.bar)} />}>
           <Link href="/" {...stylex.props(styles.brand)}>
             <BrandLogo />
@@ -63,11 +63,6 @@ const styles = stylex.create({
     maxInlineSize: "67.5rem",
     marginInline: "auto",
     inlineSize: "calc(100% - 2rem)",
-  },
-  header: {
-    borderBottomWidth: 1,
-    borderBottomStyle: "solid",
-    borderBottomColor: tokens["--border"],
   },
   bar: {
     display: "flex",
