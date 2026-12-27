@@ -125,14 +125,6 @@ This version starts with an empty database. It does not import old links,
 accounts, or scan counts. Keep the old database and redirect service if you
 need printed codes from the previous version to work.
 
-This version uses `yopem/starter` revision `d169322` as its baseline.
-
-## Starter Template
-
-Shared Laravel Rust code comes from [yopem/starter](https://github.com/yopem/starter).
-Follow its consumer sync and browser smoke test instructions when you change
-shared code. Keep this app’s routes, data, and access rules local.
-
 ## Available Commands
 
 | Command | Purpose |
