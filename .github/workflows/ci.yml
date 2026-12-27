@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master, 0.x, refactor/migrate-to-rust]
+    branches: [main, master, 0.x]
   pull_request:
 
 permissions:
