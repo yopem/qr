@@ -51,7 +51,8 @@ async fn dashboard_accepts_a_verified_account(app: Application) {
         .equals("canManageCodes", true)
         .equals("signInEnabled", true)
         .missing("codes")
-        .deferred("default", &["codes"]);
+        .missing("menuIdentity")
+        .deferred("default", &["menuIdentity", "codes"]);
 }
 
 #[laravel::test(app = auth_off)]
