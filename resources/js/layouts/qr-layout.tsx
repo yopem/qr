@@ -2,10 +2,11 @@ import type { ReactNode } from "react"
 
 import { Link } from "@inertiajs/react"
 import * as stylex from "@stylexjs/stylex"
-import { CircleUserRoundIcon, QrCodeIcon, ScanLineIcon } from "lucide-react"
+import { QrCodeIcon, ScanLineIcon } from "lucide-react"
 
 import { BrandLogo } from "@/components/brand-logo"
 import { Box } from "@/components/ui/box"
+import { UserMenu } from "@/components/user-menu"
 import { tokens } from "@/styles/tokens.stylex"
 import { AnalyticsConsent } from "@/welcome/analytics-consent"
 
@@ -44,15 +45,9 @@ export function QrLayout({ active, authEnabled, children }: Props) {
               </Link>
             ))}
           </Box>
-          {authEnabled && (
-            <Link
-              href="/account"
-              {...stylex.props(styles.link, styles.account)}
-            >
-              <CircleUserRoundIcon aria-hidden size={18} />
-              Account
-            </Link>
-          )}
+          <Box xstyle={styles.account}>
+            <UserMenu authEnabled={authEnabled} />
+          </Box>
         </Box>
       </Box>
       <Box render={<main {...stylex.props(styles.width, styles.main)} />}>

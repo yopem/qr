@@ -39,6 +39,33 @@ async fn enabled_auth_shows_sign_in_and_redirects_guests(app: Application) {
 }
 
 #[laravel::test(app = auth_on)]
+async fn menu_identity_uses_the_existing_session_without_exposing_it_in_initial_props(app: Application) {
+    for path in ["/", "/scan"] {
+        let page = app
+            .get(path)
+            .with_session(json!({ "yopem_subject": "test-subject", "yopem_profile": { "name": "Test User", "email": "test@example.test" } }))
+            .await
+            .assert_ok()
+            .assert_inertia();
+        page.equals("menuSignedIn", true).missing("menuIdentity");
+        let loaded = page.load_deferred_props().await;
+        loaded.missing("menuIdentity.subject");
+        loaded.equals("menuIdentity.name", "Test User");
+        loaded.equals("menuIdentity.email", "test@example.test");
+    }
+}
+
+#[laravel::test(app = auth_off)]
+async fn menu_ignores_old_sessions_when_auth_is_off(app: Application) {
+    app.get("/")
+        .with_session(json!({ "yopem_subject": "test-subject" }))
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("menuSignedIn", false);
+}
+
+#[laravel::test(app = auth_on)]
 async fn sign_in_redirects_with_s256_pkce(app: Application) {
     app.get("/auth/login")
         .await

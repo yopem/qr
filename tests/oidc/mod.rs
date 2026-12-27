@@ -10,7 +10,7 @@ use laravel::testing::prelude::*;
 use openidconnect::core::{CoreIdToken, CoreIdTokenClaims, CoreJwsSigningAlgorithm, CoreRsaPrivateSigningKey};
 use openidconnect::url::{Url, form_urlencoded};
 use openidconnect::{
-    Audience, EmptyAdditionalClaims, IssuerUrl, JsonWebKeyId, Nonce, PkceCodeChallenge, PkceCodeVerifier,
+    Audience, EmptyAdditionalClaims, EndUserEmail, IssuerUrl, JsonWebKeyId, Nonce, PkceCodeChallenge, PkceCodeVerifier,
     PrivateSigningKey, StandardClaims, SubjectIdentifier,
 };
 
@@ -64,7 +64,8 @@ async fn local_oidc_login(app: Application) {
     signed_in
         .assert_redirect_to("/")
         .assert_session_missing("yopem_login")
-        .assert_session_has("yopem_subject", "verified-subject");
+        .assert_session_has("yopem_subject", "verified-subject")
+        .assert_session_has("yopem_profile.email", "verified@example.test");
     server.join().unwrap();
     app.get("/account").with_cookies_from(&signed_in).await.assert_ok();
     app.get("/account")
@@ -91,7 +92,7 @@ fn authorization(response: &TestResponse) -> HashMap<String, String> {
     assert_eq!(params["response_type"], "code");
     assert_eq!(params["client_id"], CLIENT_ID);
     assert_eq!(params["redirect_uri"], CALLBACK);
-    assert_eq!(params["scope"], "openid");
+    assert_eq!(params["scope"], "openid profile email");
     assert_eq!(params["code_challenge_method"], "S256");
     assert!(!params.contains_key("prompt"));
     assert_ne!(params["state"], params["nonce"]);
@@ -174,7 +175,8 @@ fn token(
             vec![Audience::new(CLIENT_ID.to_owned())],
             (now + Duration::from_secs(300)).into(),
             now.into(),
-            StandardClaims::new(SubjectIdentifier::new("verified-subject".to_owned())),
+            StandardClaims::new(SubjectIdentifier::new("verified-subject".to_owned()))
+                .set_email(Some(EndUserEmail::new("verified@example.test".to_owned()))),
             EmptyAdditionalClaims {},
         )
         .set_nonce(Some(Nonce::new(params["nonce"].clone()))),

@@ -29,4 +29,5 @@ pub async fn scan() -> Page {
             authEnabled => laravel::config().section::<Accounts>().enabled(),
         },
     )
+    .with_header("cache-control", "no-store")
 }
