@@ -7,13 +7,15 @@ use crate::http::middleware::{require_account, require_dashboard_access};
 pub fn routes(route: &mut Router) {
     route
         .get("/", welcome::show)
-        .middleware(Throttle::per_minute(60).bucket("welcome"));
+        .middleware(Throttle::per_minute(60).bucket("welcome"))
+        .middleware(session::check_accounts);
     route
         .post("/analytics/events", analytics::store)
         .middleware(Throttle::per_minute(60).bucket("analytics"));
     route
         .get("/scan", welcome::scan)
-        .middleware(Throttle::per_minute(60).bucket("scanner"));
+        .middleware(Throttle::per_minute(60).bucket("scanner"))
+        .middleware(session::check_accounts);
     route.get("/dashboard", async || {
         Redirect::to("/").with_header("cache-control", "no-store")
     });

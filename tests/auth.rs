@@ -81,8 +81,9 @@ async fn menu_ignores_old_sessions_when_auth_is_off(app: Application) {
 
 #[laravel::test(app = auth_on)]
 async fn sign_in_redirects_with_s256_pkce(app: Application) {
-    app.get("/auth/login")
-        .await
+    let response = app.get("/auth/login").await;
+    assert!(!response.header("location").unwrap().contains("prompt="));
+    response
         .assert_redirect_contains("https://accounts.yopem.com/authorize?")
         .assert_redirect_contains("code_challenge_method=S256")
         .assert_redirect_contains("redirect_uri=http%3A%2F%2Flocalhost%3A8011%2Fauth%2Fcallback")
@@ -328,4 +329,38 @@ async fn signed_in_login_redirects_home(app: Application) {
         .await
         .assert_redirect_to("/")
         .assert_header("cache-control", "no-store");
+}
+
+#[laravel::test(app = auth_on)]
+async fn document_checks_accounts_then_renders_guest_without_a_loop(app: Application) {
+    let path = "/scan?source=test";
+    let start = app
+        .get(path)
+        .header("sec-fetch-mode", "navigate")
+        .header("sec-fetch-dest", "empty")
+        .await;
+    start
+        .assert_redirect_contains("https://accounts.yopem.com/authorize?")
+        .assert_redirect_contains("prompt=none")
+        .assert_header("cache-control", "no-store");
+    let url = openidconnect::url::Url::parse(start.header("location").unwrap()).unwrap();
+    let (_, state) = url.query_pairs().find(|(key, _)| key == "state").unwrap();
+    let callback = format!("/auth/callback?error=login_required&state={state}");
+    app.get(&callback).await.assert_status(400);
+    let guest = app.get(&callback).with_cookies_from(&start).await;
+    guest.assert_redirect_to(path);
+    app.get(&callback).with_cookies_from(&guest).await.assert_status(400);
+    let page = app
+        .get(path)
+        .with_cookies_from(&guest)
+        .header("sec-fetch-mode", "navigate")
+        .header("sec-fetch-dest", "document")
+        .await;
+    page.assert_ok();
+    app.get(path)
+        .with_cookies_from(&page)
+        .header("sec-fetch-mode", "navigate")
+        .header("sec-fetch-dest", "document")
+        .await
+        .assert_redirect_contains("prompt=none");
 }

@@ -43,8 +43,14 @@ fn application() -> Application {
 async fn local_oidc_login(app: Application) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     SERVER.set(listener.local_addr().unwrap()).unwrap();
-    let start = app.get("/auth/login").await;
+    let destination = "/scan?source=test";
+    let start = app
+        .get(destination)
+        .header("sec-fetch-mode", "navigate")
+        .header("sec-fetch-dest", "document")
+        .await;
     let params = authorization(&start);
+    assert_eq!(params["prompt"], "none");
     let callback = format!("/auth/callback?code=valid&state={}", params["state"]);
     let token_request = reqwest::Client::new()
         .post(format!("{ISSUER}/api/oidc/token"))
@@ -62,7 +68,7 @@ async fn local_oidc_login(app: Application) {
     });
     let signed_in = app.get(&callback).with_cookies_from(&start).await;
     signed_in
-        .assert_redirect_to("/")
+        .assert_redirect_to(destination)
         .assert_session_missing("yopem_login")
         .assert_session_has("yopem_subject", "verified-subject")
         .assert_session_has("yopem_profile.email", "verified@example.test");
@@ -73,10 +79,14 @@ async fn local_oidc_login(app: Application) {
         .await
         .assert_redirect_to("/auth/login");
     app.get(&callback).with_cookies_from(&start).await.assert_status(400);
-    app.post("/auth/logout")
-        .with_cookies_from(&signed_in)
+    let logout = app.post("/auth/logout").with_cookies_from(&signed_in).await;
+    logout.assert_session_missing("yopem_subject");
+    app.get("/")
+        .with_cookies_from(&logout)
+        .header("sec-fetch-mode", "navigate")
+        .header("sec-fetch-dest", "document")
         .await
-        .assert_session_missing("yopem_subject");
+        .assert_ok();
     app.get("/account")
         .with_cookies_from(&signed_in)
         .await
@@ -94,7 +104,6 @@ fn authorization(response: &TestResponse) -> HashMap<String, String> {
     assert_eq!(params["redirect_uri"], CALLBACK);
     assert_eq!(params["scope"], "openid profile email");
     assert_eq!(params["code_challenge_method"], "S256");
-    assert!(!params.contains_key("prompt"));
     assert_ne!(params["state"], params["nonce"]);
     params
 }
