@@ -35,7 +35,7 @@
     "@rolldown/plugin-babel": "^0.3.2",
     "@stylexjs/babel-plugin": "^0.19.2",
     "@stylexjs/postcss-plugin": "^0.19.2",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
